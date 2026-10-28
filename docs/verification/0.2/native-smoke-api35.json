@@ -1,0 +1,17 @@
+{
+  "androidApi": 35,
+  "scope": "generated public guide only",
+  "status": "pass",
+  "pages": 6,
+  "isolated": true,
+  "renderWidth": 768,
+  "renderHeight": 1086,
+  "nonWhiteSampledPixels": 13056,
+  "pageOperations": true,
+  "aes256RoundTrip": true,
+  "savedText": true,
+  "imageToPdf": true,
+  "sourceUnchanged": true,
+  "editableInkAppearances": true,
+  "coloredInkSampledPixels": 5546
+}

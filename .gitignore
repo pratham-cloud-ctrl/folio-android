@@ -1,0 +1,16 @@
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.jks
+*.keystore
+keystore.properties
+.idea/
+captures/
+tools/local/
+dist/
+# Other projects sharing this local workspace.
+/Still/
+# Local signing, environment and diagnostic output.
+.env
+.env.*

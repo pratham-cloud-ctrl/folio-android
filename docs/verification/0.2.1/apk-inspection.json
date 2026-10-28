@@ -1,0 +1,17 @@
+{
+  "minSdk": 28,
+  "internetPermission": false,
+  "bytes": 7500686,
+  "signer": "local debug key - preview only",
+  "physicalDeviceInstalled": false,
+  "diagnosticActivity": false,
+  "broadStoragePermission": false,
+  "sha256": "96e83db85efbc37210481d9fca63d1bf446ca2d400035f519f0eda2c64ce8c4e",
+  "zipAlignmentPassed": true,
+  "versionCode": 3,
+  "largeTextFontScale": 2.0,
+  "optimizedEmulatorManualReadPassed": true,
+  "targetSdk": 36,
+  "version": "0.2.1",
+  "signatureV2": true
+}

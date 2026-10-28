@@ -1,0 +1,91 @@
+[
+  {
+    "name": "app.folio.reader.PageSelectionTest",
+    "cases": [
+      {
+        "name": "rejectsZeroAndOutOfBounds",
+        "passed": true,
+        "seconds": 0.064
+      },
+      {
+        "name": "acceptsTypographicRanges",
+        "passed": true,
+        "seconds": 0.004
+      },
+      {
+        "name": "rejectsOverlappingRanges",
+        "passed": true,
+        "seconds": 0.0
+      },
+      {
+        "name": "rejectsMalformedInput",
+        "passed": true,
+        "seconds": 0.0
+      },
+      {
+        "name": "preservesRequestedOrderIncludingReverseRanges",
+        "passed": true,
+        "seconds": 0.003
+      }
+    ],
+    "tests": 5,
+    "failures": 0
+  },
+  {
+    "name": "app.folio.reader.PdfEngineTest",
+    "cases": [
+      {
+        "name": "editingDraftSurvivesStoreRecreationAndCanBeDiscarded",
+        "passed": true,
+        "seconds": 16.024
+      },
+      {
+        "name": "mergeKeepsPageOrderAndRotationIsStored",
+        "passed": true,
+        "seconds": 0.296
+      },
+      {
+        "name": "generatedGuideIsReadableAndHasSixPages",
+        "passed": true,
+        "seconds": 0.097
+      },
+      {
+        "name": "aesPasswordRoundTripAndWrongPasswordIsRejected",
+        "passed": true,
+        "seconds": 0.222
+      },
+      {
+        "name": "extractionReordersPagesAndPreservesSourceBytes",
+        "passed": true,
+        "seconds": 0.096
+      },
+      {
+        "name": "formFieldsRoundTrip",
+        "passed": true,
+        "seconds": 0.132
+      },
+      {
+        "name": "stampedTextIsPersistedAndOriginalStaysUnchanged",
+        "passed": true,
+        "seconds": 0.084
+      },
+      {
+        "name": "respectsDocumentExtractionAndModificationRestrictions",
+        "passed": true,
+        "seconds": 0.107
+      },
+      {
+        "name": "compressionNeverGrowsOutput",
+        "passed": true,
+        "seconds": 0.067
+      },
+      {
+        "name": "libraryBookmarkPersistenceAndMetadataCannotResetProgress",
+        "passed": true,
+        "seconds": 0.279
+      }
+    ],
+    "tests": 10,
+    "failures": 0
+  }
+]

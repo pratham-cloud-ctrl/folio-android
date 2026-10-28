@@ -1,0 +1,14 @@
+* text=auto eol=lf whitespace=-blank-at-eof
+*.kt text eol=lf
+*.kts text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.properties text eol=lf
+gradlew text eol=lf
+*.bat text eol=crlf
+*.png binary
+*.jar binary
+*.pdf binary
+# Preserve the exact upstream license texts and captured verification output.
+app/src/main/assets/licenses/* -whitespace
+*.log -whitespace

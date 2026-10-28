@@ -1,0 +1,111 @@
+{
+  "warnings": 21,
+  "errors": 0,
+  "issues": [
+    {
+      "id": "AndroidGradlePluginVersion",
+      "message": "A newer version of Gradle than 8.14.3 is available: 8.14.6",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.compose:compose-bom than 2025.09.00 is available: 2026.09.00",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.19.1",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.activity:activity-compose than 1.11.0 is available: 1.13.0",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.4 is available: 2.11.0",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.4 is available: 2.11.0",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.test:core than 1.6.1 is available: 1.7.0",
+      "severity": "Warning"
+    },
+    {
+      "id": "GradleDependency",
+      "message": "A newer version of androidx.compose:compose-bom than 2025.09.00 is available: 2026.09.00",
+      "severity": "Warning"
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "message": "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0",
+      "severity": "Warning"
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "message": "A newer version of org.bouncycastle:bcpkix-jdk18on than 1.81 is available: 1.86",
+      "severity": "Warning"
+    },
+    {
+      "id": "NewerVersionAvailable",
+      "message": "A newer version of org.robolectric:robolectric than 4.16.1 is available: 4.17",
+      "severity": "Warning"
+    },
+    {
+      "id": "TrustAllX509TrustManager",
+      "message": "`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers",
+      "severity": "Warning"
+    },
+    {
+      "id": "DataExtractionRules",
+      "message": "The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher.",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseOfNonLambdaOffsetOverload",
+      "message": "State backed values should use the lambda overload of Modifier.offset",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX extension function `Bitmap.get` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX extension function `Bitmap.scale` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "UseKtx",
+      "message": "Use the KTX function `createBitmap` instead?",
+      "severity": "Warning"
+    },
+    {
+      "id": "SetTextI18n",
+      "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+      "severity": "Warning"
+    }
+  ]
+}

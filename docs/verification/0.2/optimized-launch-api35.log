@@ -1,0 +1,8 @@
+Starting: Intent { act=android.intent.action.VIEW dat=content://app.folio.reader.files/... typ=application/pdf cmp=app.folio.reader/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.folio.reader/.MainActivity
+TotalTime: 1048
+WaitTime: 1055
+Complete
+

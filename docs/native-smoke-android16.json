@@ -1,0 +1,10 @@
+{
+  "androidApi": 36,
+  "scope": "generated public guide only",
+  "status": "pass",
+  "pages": 6,
+  "isolated": true,
+  "renderWidth": 768,
+  "renderHeight": 1086,
+  "nonWhiteSampledPixels": 13056
+}

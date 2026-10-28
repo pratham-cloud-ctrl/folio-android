@@ -1,0 +1,183 @@
+
+> Configure project :app
+w: file:///PROJECT_ROOT/app/build.gradle.kts:35:21: 'jvmTarget: String' is deprecated. Please migrate to the compilerOptions DSL. More details are here: https://kotl.in/u1r8ln
+w: file:///PROJECT_ROOT/app/build.gradle.kts:35:39: 'freeCompilerArgs: List<String>' is deprecated. Please migrate to the compilerOptions DSL. More details are here: https://kotl.in/u1r8ln
+
+> Task :app:preBuild UP-TO-DATE
+> Task :app:preValidationBuild UP-TO-DATE
+> Task :app:mergeValidationJniLibFolders
+> Task :app:buildKotlinToolingMetadata UP-TO-DATE
+> Task :app:checkValidationDuplicateClasses
+> Task :app:mergeValidationNativeLibs
+
+> Task :app:stripValidationDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so. Run with --info option to learn more.
+
+> Task :app:extractValidationNativeSymbolTables
+> Task :app:mergeValidationNativeDebugMetadata NO-SOURCE
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :app:generateValidationBuildConfig
+> Task :app:compileValidationAidl
+> Task :app:processValidationNavigationResources
+> Task :app:checkValidationAarMetadata
+> Task :app:compileValidationNavigationResources
+> Task :app:generateValidationResValues
+> Task :app:mapValidationSourceSetPaths
+> Task :app:generateValidationResources
+> Task :app:packageValidationResources
+> Task :app:parseValidationLocalResources
+> Task :app:createValidationCompatibleScreenManifests
+> Task :app:extractDeepLinksValidation
+> Task :app:processValidationMainManifest
+> Task :app:processValidationManifest
+> Task :app:processValidationManifestForPackage
+> Task :app:javaPreCompileValidation
+> Task :app:mergeValidationArtProfile
+> Task :app:extractProguardFiles UP-TO-DATE
+> Task :app:mergeValidationStartupProfile
+> Task :app:mergeValidationShaders
+> Task :app:compileValidationShaders NO-SOURCE
+> Task :app:generateValidationAssets UP-TO-DATE
+> Task :app:mergeValidationAssets
+> Task :app:mergeValidationResources
+> Task :app:compressValidationAssets
+> Task :app:extractValidationVersionControlInfo
+> Task :app:processValidationResources
+> Task :app:collectValidationDependencies
+> Task :app:sdkValidationDependencyData
+> Task :app:validateSigningValidation
+> Task :app:writeValidationAppMetadata
+> Task :app:writeValidationSigningConfigVersions
+> Task :app:prePreviewBuild UP-TO-DATE
+> Task :app:mergePreviewJniLibFolders UP-TO-DATE
+> Task :app:mergePreviewNativeLibs UP-TO-DATE
+> Task :app:stripPreviewDebugSymbols UP-TO-DATE
+> Task :app:extractPreviewNativeSymbolTables UP-TO-DATE
+> Task :app:mergePreviewNativeDebugMetadata NO-SOURCE
+> Task :app:checkPreviewDuplicateClasses UP-TO-DATE
+> Task :app:compilePreviewAidl UP-TO-DATE
+> Task :app:generatePreviewBuildConfig UP-TO-DATE
+> Task :app:checkPreviewAarMetadata UP-TO-DATE
+> Task :app:processPreviewNavigationResources UP-TO-DATE
+> Task :app:compilePreviewNavigationResources UP-TO-DATE
+> Task :app:generatePreviewResValues UP-TO-DATE
+> Task :app:mapPreviewSourceSetPaths UP-TO-DATE
+> Task :app:generatePreviewResources UP-TO-DATE
+> Task :app:mergePreviewResources UP-TO-DATE
+> Task :app:packagePreviewResources UP-TO-DATE
+> Task :app:parsePreviewLocalResources UP-TO-DATE
+> Task :app:createPreviewCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksPreview UP-TO-DATE
+> Task :app:processPreviewMainManifest UP-TO-DATE
+> Task :app:processPreviewManifest UP-TO-DATE
+> Task :app:processPreviewManifestForPackage UP-TO-DATE
+> Task :app:processPreviewResources UP-TO-DATE
+> Task :app:compilePreviewKotlin
+> Task :app:javaPreCompilePreview UP-TO-DATE
+> Task :app:compilePreviewJavaWithJavac UP-TO-DATE
+> Task :app:mergePreviewArtProfile UP-TO-DATE
+> Task :app:expandPreviewArtProfileWildcards
+> Task :app:mergePreviewGeneratedProguardFiles UP-TO-DATE
+> Task :app:processPreviewJavaRes UP-TO-DATE
+> Task :app:mergePreviewJavaResource UP-TO-DATE
+> Task :app:mergePreviewStartupProfile UP-TO-DATE
+> Task :app:compileValidationKotlin
+> Task :app:minifyPreviewWithR8
+
+> Task :app:compileValidationKotlin
+w: file:///PROJECT_ROOT/app/src/main/java/app/folio/reader/pdf/PdfEngine.kt:236:23 'fun setNonStrokingColor(p0: Int, p1: Int, p2: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///PROJECT_ROOT/app/src/main/java/app/folio/reader/pdf/PdfEngine.kt:237:23 'fun setNonStrokingColor(p0: Int, p1: Int, p2: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///PROJECT_ROOT/app/src/main/java/app/folio/reader/pdf/PdfEngine.kt:247:23 'fun setNonStrokingColor(p0: Int, p1: Int, p2: Int): Unit' is deprecated. Deprecated in Java.
+w: file:///PROJECT_ROOT/app/src/main/java/app/folio/reader/pdf/PdfEngine.kt:248:23 'fun setNonStrokingColor(p0: Int, p1: Int, p2: Int): Unit' is deprecated. Deprecated in Java.
+
+> Task :app:compileValidationJavaWithJavac
+> Task :app:expandValidationArtProfileWildcards
+> Task :app:mergeValidationGeneratedProguardFiles
+> Task :app:processValidationJavaRes
+> Task :app:mergeValidationJavaResource
+> Task :app:generateValidationLintVitalReportModel
+> Task :app:lintVitalAnalyzeValidation
+> Task :app:lintVitalReportValidation
+> Task :app:lintVitalValidation
+> Task :app:mergePreviewShaders UP-TO-DATE
+> Task :app:compilePreviewShaders NO-SOURCE
+> Task :app:generatePreviewAssets UP-TO-DATE
+> Task :app:mergePreviewAssets UP-TO-DATE
+> Task :app:compressPreviewAssets UP-TO-DATE
+> Task :app:extractPreviewVersionControlInfo UP-TO-DATE
+> Task :app:generatePreviewLintVitalReportModel
+> Task :app:lintVitalAnalyzePreview
+> Task :app:lintVitalReportPreview
+> Task :app:compilePreviewArtProfile
+> Task :app:lintVitalPreview
+> Task :app:convertShrunkResourcesToBinaryPreview UP-TO-DATE
+> Task :app:optimizePreviewResources UP-TO-DATE
+> Task :app:collectPreviewDependencies UP-TO-DATE
+> Task :app:sdkPreviewDependencyData UP-TO-DATE
+> Task :app:validateSigningPreview UP-TO-DATE
+> Task :app:writePreviewAppMetadata UP-TO-DATE
+> Task :app:writePreviewSigningConfigVersions UP-TO-DATE
+> Task :app:packagePreview
+> Task :app:createPreviewApkListingFileRedirect UP-TO-DATE
+> Task :app:assemblePreview
+> Task :app:preDebugBuild UP-TO-DATE
+> Task :app:compileDebugAidl UP-TO-DATE
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+> Task :app:checkDebugAarMetadata UP-TO-DATE
+> Task :app:processDebugNavigationResources UP-TO-DATE
+> Task :app:compileDebugNavigationResources UP-TO-DATE
+> Task :app:generateDebugResValues UP-TO-DATE
+> Task :app:mapDebugSourceSetPaths UP-TO-DATE
+> Task :app:generateDebugResources UP-TO-DATE
+> Task :app:mergeDebugResources UP-TO-DATE
+> Task :app:packageDebugResources UP-TO-DATE
+> Task :app:parseDebugLocalResources UP-TO-DATE
+> Task :app:createDebugCompatibleScreenManifests UP-TO-DATE
+> Task :app:extractDeepLinksDebug UP-TO-DATE
+> Task :app:processDebugMainManifest UP-TO-DATE
+> Task :app:processDebugManifest UP-TO-DATE
+> Task :app:processDebugManifestForPackage UP-TO-DATE
+> Task :app:processDebugResources UP-TO-DATE
+> Task :app:compileDebugKotlin
+> Task :app:javaPreCompileDebug UP-TO-DATE
+> Task :app:compileDebugJavaWithJavac UP-TO-DATE
+> Task :app:bundleDebugClassesToRuntimeJar
+> Task :app:bundleDebugClassesToCompileJar
+> Task :app:compileDebugUnitTestKotlin
+> Task :app:preDebugUnitTestBuild UP-TO-DATE
+> Task :app:javaPreCompileDebugUnitTest UP-TO-DATE
+> Task :app:compileDebugUnitTestJavaWithJavac NO-SOURCE
+> Task :app:mergeDebugShaders UP-TO-DATE
+> Task :app:compileDebugShaders NO-SOURCE
+> Task :app:generateDebugAssets UP-TO-DATE
+> Task :app:mergeDebugAssets UP-TO-DATE
+> Task :app:packageDebugUnitTestForUnitTest UP-TO-DATE
+> Task :app:processDebugUnitTestManifest UP-TO-DATE
+> Task :app:generateDebugUnitTestConfig UP-TO-DATE
+> Task :app:processDebugJavaRes UP-TO-DATE
+> Task :app:processDebugUnitTestJavaRes UP-TO-DATE
+> Task :app:testDebugUnitTest
+> Task :app:preDebugAndroidTestBuild SKIPPED
+> Task :app:generateDebugAndroidTestResValues UP-TO-DATE
+> Task :app:generateDebugAndroidTestLintModel
+> Task :app:generateDebugLintReportModel
+> Task :app:generateDebugUnitTestLintModel
+> Task :app:minifyValidationWithR8
+> Task :app:compileValidationArtProfile
+> Task :app:convertShrunkResourcesToBinaryValidation
+> Task :app:optimizeValidationResources
+> Task :app:packageValidation
+> Task :app:createValidationApkListingFileRedirect
+> Task :app:assembleValidation
+> Task :app:lintAnalyzeDebugAndroidTest
+> Task :app:lintAnalyzeDebugUnitTest
+> Task :app:lintAnalyzeDebug
+
+> Task :app:lintReportDebug
+Wrote HTML report to file:///PROJECT_ROOT/app/build/reports/lint-results-debug.html
+
+> Task :app:lintDebug
+
+BUILD SUCCESSFUL in 3m 11s
+143 actionable tasks: 72 executed, 71 up-to-date
+

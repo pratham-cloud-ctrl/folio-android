@@ -1,0 +1,262 @@
+[
+  {
+    "name": "app.folio.reader.EditorHitTest",
+    "tests": 3,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "selectionUsesTopmostMarkAndCanHitSinglePointInk"
+      },
+      {
+        "passed": true,
+        "name": "projectionHandlesReverseAndZeroLengthSegments"
+      },
+      {
+        "passed": true,
+        "name": "hitToleranceUsesDisplayAspectAndTextBounds"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.ImagePreparationTest",
+    "tests": 5,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "rotationAndCropProduceNewImageWithoutChangingSource"
+      },
+      {
+        "passed": true,
+        "name": "transparentImageIsCompositedOntoWhiteBeforeJpegEncoding"
+      },
+      {
+        "passed": true,
+        "name": "cropsNormalizedMarginsInDisplayedOrientation"
+      },
+      {
+        "passed": true,
+        "name": "rejectsExcessiveOrInvalidCrop"
+      },
+      {
+        "passed": true,
+        "name": "tinyImagesKeepAtLeastOnePixel"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.MarkupTest",
+    "tests": 12,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "replacingOrDeletingAllFolioMarksKeepsOtherApplicationsComments"
+      },
+      {
+        "passed": true,
+        "name": "allKindsProduceValidAppearanceOnRotatedCropBoxes"
+      },
+      {
+        "passed": true,
+        "name": "sharedStylesUseDifferentWidthsAndPressureWithoutChangingOpacity"
+      },
+      {
+        "passed": true,
+        "name": "foreignAppearanceMatrixAndBboxMapExactlyIntoAnnotationRectangle"
+      },
+      {
+        "passed": true,
+        "name": "temporaryFlatteningBakesAppearancesWithoutChangingEditableSource"
+      },
+      {
+        "passed": true,
+        "name": "temporaryFlatteningKeepsHiddenObjectsHiddenAndUsesPrintFlagForPrintSnapshot"
+      },
+      {
+        "passed": true,
+        "name": "annotationPermissionIsIndependentOfPageModificationPermission"
+      },
+      {
+        "passed": true,
+        "name": "rotatedCroppedCoordinatesMapToExpectedNativeCorners"
+      },
+      {
+        "passed": true,
+        "name": "legacyDraftIdsAreStableAndEmptyDraftIsDistinguishableFromNoDraft"
+      },
+      {
+        "passed": true,
+        "name": "invalidCoordinatesOpacityAndPressureAreRejected"
+      },
+      {
+        "passed": true,
+        "name": "colorsStylesOpacityFontsAndPressureRoundTripAsEditableAnnotations"
+      },
+      {
+        "passed": true,
+        "name": "readingCopyCanHideEditableFolioMarksWithoutAlteringOriginal"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.OfflinePdfToolsTest",
+    "tests": 11,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "blankPagesCanBeInsertedAtStartMiddleAndEnd"
+      },
+      {
+        "passed": true,
+        "name": "textExportIsUtf8AndFollowsRequestedPageOrder"
+      },
+      {
+        "passed": true,
+        "name": "croppingPreservesSavedAnnotationAppearanceWithoutUsingStaleEditingCoordinates"
+      },
+      {
+        "passed": true,
+        "name": "watermarkAndPageNumbersAreSavedOnlyOnSelectedPages"
+      },
+      {
+        "passed": true,
+        "name": "inheritedResourcesAndRotatedCropGeometrySurviveDuplicationAndExtraction"
+      },
+      {
+        "passed": true,
+        "name": "permittedEditingWithUserPasswordPreservesSeparateOwnerCredentialsAndRestrictions"
+      },
+      {
+        "passed": true,
+        "name": "restrictionsAndInvalidInputsAreRejected"
+      },
+      {
+        "passed": true,
+        "name": "splitZipContainsSeparateCorrectlyOrderedPdfs"
+      },
+      {
+        "passed": true,
+        "name": "editingProtectedDocumentsKeepsTheirOpenPassword"
+      },
+      {
+        "passed": true,
+        "name": "pageDuplicationPreservesOriginalOrderAndCount"
+      },
+      {
+        "passed": true,
+        "name": "cropChangesVisibleBoundsWithoutRemovingContent"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.PageSelectionTest",
+    "tests": 6,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "rejectsZeroAndOutOfBounds"
+      },
+      {
+        "passed": true,
+        "name": "acceptsTypographicRanges"
+      },
+      {
+        "passed": true,
+        "name": "rejectsOverlappingRanges"
+      },
+      {
+        "passed": true,
+        "name": "rejectsMalformedInput"
+      },
+      {
+        "passed": true,
+        "name": "preservesRequestedOrderIncludingReverseRanges"
+      },
+      {
+        "passed": true,
+        "name": "rejectsUnboundedRangeBeforeAllocating"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.PdfEngineTest",
+    "tests": 10,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "editingDraftSurvivesStoreRecreationAndCanBeDiscarded"
+      },
+      {
+        "passed": true,
+        "name": "mergeKeepsPageOrderAndRotationIsStored"
+      },
+      {
+        "passed": true,
+        "name": "generatedGuideIsReadableAndHasSixPages"
+      },
+      {
+        "passed": true,
+        "name": "aesPasswordRoundTripAndWrongPasswordIsRejected"
+      },
+      {
+        "passed": true,
+        "name": "extractionReordersPagesAndPreservesSourceBytes"
+      },
+      {
+        "passed": true,
+        "name": "formFieldsRoundTrip"
+      },
+      {
+        "passed": true,
+        "name": "stampedTextIsPersistedAndOriginalStaysUnchanged"
+      },
+      {
+        "passed": true,
+        "name": "respectsDocumentExtractionAndModificationRestrictions"
+      },
+      {
+        "passed": true,
+        "name": "compressionNeverGrowsOutput"
+      },
+      {
+        "passed": true,
+        "name": "libraryBookmarkPersistenceAndMetadataCannotResetProgress"
+      }
+    ]
+  },
+  {
+    "name": "app.folio.reader.ReadingAssistTest",
+    "tests": 4,
+    "failures": 0,
+    "errors": 0,
+    "cases": [
+      {
+        "passed": true,
+        "name": "executableAndFileLinksAreNotSupported"
+      },
+      {
+        "passed": true,
+        "name": "speechDoesNotSplitSurrogatePairs"
+      },
+      {
+        "passed": true,
+        "name": "extractsInternalAndWebLinksAndMetadata"
+      },
+      {
+        "passed": true,
+        "name": "speechChunksAreBoundedAndPreserveWords"
+      }
+    ]
+  }
+]
