@@ -23,3 +23,5 @@ The standalone editor check passed after isolating it from that harness. Direct 
 The 26 lint warnings include dependency-update notices, backup-rule configuration, API/style suggestions and a dependency trust-manager warning. No errors are baselined away. See [RELEASE.md](RELEASE.md) for the remaining distribution, security and consumer-quality gates.
 
 GitHub Actions independently builds debug/preview APKs, compiles the committed device-test helper, runs local tests and lint, and uploads reports. It does not run emulator tests.
+
+The [first GitHub run](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/40638905148) was blocked **before any job steps ran** by GitHub's account billing/spending-limit gate. No hosted-CI success is claimed. The owner must resolve the account issue and rerun the workflow. The workflow pins Ubuntu 24.04 to keep its native test environment stable.
