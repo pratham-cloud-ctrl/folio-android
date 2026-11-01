@@ -75,7 +75,7 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Use `:a
 
 The recorded **0.2.1** local checks include **51 passing tests**, **0 lint errors / 26 warnings**, a passing API 35 editor test, APK signature/alignment checks and manual light/dark/200% text checks. These are versioned results, not a promise that every PDF or device is covered. [Read the evidence and open checks →](docs/VALIDATION-0.2.1.md)
 
-[Android verification](.github/workflows/android.yml) is configured to build debug/optimized APKs, compile the device-test helper, run local tests and lint, and retain artifacts for 14 days. It does not run emulator tests. The original 0.2.1 hosted attempts were billing-blocked; newer repository checks and build results are listed in [GitHub Actions](https://github.com/pratham-cloud-ctrl/folio-android/actions). Keep that current status separate from the historical validation record.
+[Android verification](.github/workflows/android.yml) builds debug/optimized APKs, compiles the device-test helper, runs local tests and lint, and retains artifacts for 14 days. The [full hosted Android check passed on 1 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013186), alongside the [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013214). CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
 
 ## Find your way around
 

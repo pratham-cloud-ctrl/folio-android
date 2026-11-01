@@ -87,7 +87,7 @@ Device tests install and launch the app and test helper, navigate the interface,
 | Lint HTML | `app/build/reports/lint-results-debug.html` |
 | Device test reports | `app/build/reports/androidTests/connected/` |
 
-The [Android workflow](../.github/workflows/android.yml) is configured to build debug and optimized preview APKs, compile the instrumentation helper, run unit/framework tests and lint, and upload APKs/reports for 14 days. It uses Ubuntu 24.04 and JDK 17. It does not run an emulator. Consult the Actions run itself for hosted results; the [recorded 0.2.1 verification](VALIDATION-0.2.1.md) documents a historical run blocked before job execution.
+The [Android workflow](../.github/workflows/android.yml) builds debug and optimized preview APKs, compiles the instrumentation helper, runs unit/framework tests and lint, and uploads APKs/reports for 14 days. It uses Ubuntu 24.04 and JDK 17. It does not run an emulator. A [full hosted run passed on 1 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013186); the [recorded 0.2.1 verification](VALIDATION-0.2.1.md) separately preserves its historical billing-blocked attempt and local device evidence. Android CI runs for app/build-input changes or manual dispatch; documentation has its own lightweight [repository checks](../.github/workflows/repository.yml).
 
 ## Variants and signing
 
