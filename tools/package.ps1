@@ -21,7 +21,7 @@ $archive=[IO.Compression.ZipFile]::Open($zipPath,[IO.Compression.ZipArchiveMode]
 try {
     foreach($relative in $files) {
         # This shared workspace also contains unrelated apps, which are not part of Folio.
-        if($relative -notmatch '^(app/|docs/|tools/|\.github/|\.gitignore$|\.gitattributes$|README\.md$|THIRD_PARTY_NOTICES\.md$|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|gradle/|gradlew$|gradlew\.bat$)') { continue }
+        if($relative -notmatch '^(app/|docs/|tools/|\.github/|\.gitignore$|\.gitattributes$|README\.md$|CONTRIBUTING\.md$|SECURITY\.md$|THIRD_PARTY_NOTICES\.md$|build\.gradle\.kts$|settings\.gradle\.kts$|gradle\.properties$|gradle/|gradlew$|gradlew\.bat$)') { continue }
         if($relative.StartsWith('tools/local/')) { continue }
         $file=Join-Path $projectRoot $relative
         if([IO.Path]::GetFullPath($file).StartsWith($destination+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { continue }

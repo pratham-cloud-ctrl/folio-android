@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security and sensitive PDF reports
+    url: https://github.com/pratham-cloud-ctrl/folio-android/security/policy
+    about: Read the private reporting instructions before sharing vulnerability details or files.

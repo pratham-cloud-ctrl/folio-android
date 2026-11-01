@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title description">
+  <title id="title">Folio for Android</title>
+  <desc id="description">A quiet home for your PDFs. Read, mark up and organize on your device.</desc>
+  <rect width="1200" height="320" rx="28" fill="#F7F7F2"/>
+  <circle cx="1170" cy="12" r="250" fill="#E3EBD7"/>
+  <circle cx="1170" cy="12" r="180" fill="none" stroke="#C7D8A7" stroke-width="2"/>
+  <g transform="translate(66 71)">
+    <rect width="142" height="142" rx="32" fill="#284E3D"/>
+    <g transform="scale(1.3148)">
+      <path fill="#F3EEDC" d="M33 27h42v10H46v14h24v10H46v21H33z"/>
+      <path fill="#C7D8A7" d="M65 70h10v12H65z"/>
+    </g>
+  </g>
+  <text x="246" y="140" font-family="Georgia, 'Times New Roman', serif" font-size="88" fill="#232D27">Folio</text>
+  <text x="250" y="189" font-family="Arial, Helvetica, sans-serif" font-size="27" fill="#365D47">A quiet home for your PDFs.</text>
+  <text x="250" y="228" font-family="Arial, Helvetica, sans-serif" font-size="20" fill="#5B685D">Read, mark up and organize. On your device.</text>
+  <g transform="translate(922 139) rotate(9)">
+    <rect x="24" y="-39" width="134" height="169" rx="14" fill="#C7D8A7"/>
+    <rect x="0" y="-53" width="134" height="169" rx="14" fill="#FDFDF8" stroke="#BFC7BA" stroke-width="2"/>
+    <rect x="23" y="-24" width="36" height="7" rx="3" fill="#365D47"/>
+    <path d="M23 6h88M23 25h88M23 44h63" fill="none" stroke="#BFC7BA" stroke-width="5" stroke-linecap="round"/>
+    <path d="M23 80c20-18 35 17 59-3s16-2 27-6" fill="none" stroke="#365D47" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

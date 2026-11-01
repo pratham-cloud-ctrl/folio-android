@@ -1,0 +1,61 @@
+name: Bug report
+description: Report a reproducible problem with Folio.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use a generated or public document that you have permission to share. Do not upload personal PDFs, document passwords, account details, device serial numbers or unredacted logs/screenshots.
+        For a suspected security vulnerability, follow [SECURITY.md](https://github.com/pratham-cloud-ctrl/folio-android/security/policy) instead of describing it here.
+  - type: input
+    id: version
+    attributes:
+      label: Folio version and build
+      description: Find the version in Settings. Include debug/preview and a commit or download source if known.
+      placeholder: "0.2.1 preview, built locally"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Android version and device
+      description: Include Android version, device model or emulator, and stylus/provider/print service if relevant. Omit unique identifiers.
+      placeholder: "Android 15, emulator; opened through the system Files app"
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Start from opening Folio. State whether the PDF is scanned, encrypted, rotated or annotated when relevant.
+      placeholder: |
+        1. Open a generated six-page PDF.
+        2. Choose ...
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the visible error, frequency, and whether the original or exported file was affected.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Safe reproduction file or evidence
+      description: Optional. Attach only synthetic/public fixtures you may redistribute, with private names and paths removed from screenshots/logs. Describe how to generate the fixture if you cannot share it.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I checked that this report and its attachments contain no personal documents, real passwords or private identifiers.
+          required: true

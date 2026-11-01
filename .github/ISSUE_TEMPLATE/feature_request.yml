@@ -1,0 +1,42 @@
+name: Offline feature request
+description: Suggest an offline reading, editing or document workflow improvement.
+title: "[Feature]: "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Folio focuses on offline Android PDF workflows. Check the [feature coverage](https://github.com/pratham-cloud-ctrl/folio-android/blob/main/docs/FEATURES.md) before proposing work.
+        Keep examples synthetic or public. Agree on scope with the owner before beginning a substantial implementation.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What task is difficult today?
+      description: Describe a concrete reading, writing or document workflow and who it helps.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Explain the steps a person would take and the result they would get. Include accessibility or device considerations where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: offline
+    attributes:
+      label: Offline operation
+      description: Explain how it should work without a network connection. Mention any local models, downloads, permissions, storage or new dependencies it would need.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and useful examples
+      description: Optional. Describe current workarounds or link to public examples. Do not attach personal PDFs or propose copying another app's branding or assets.
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Scope
+      options:
+        - label: This request is for an offline workflow; it does not require a Folio cloud account, sync or online collaboration service.
+          required: true

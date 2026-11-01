@@ -2,7 +2,7 @@
 
 **Updated for Folio 0.2.1 on 28 October 2026.** The feature walkthrough is in [UPGRADE-0.2.md](UPGRADE-0.2.md); [0.2.1](UPGRADE-0.2.1.md) polishes the interface and incoming-document handling. Capabilities below describe implemented code; current verification is recorded separately.
 
-This matrix describes implemented code, not a blanket validation claim. Exact executed checks belong in `VALIDATION.md`.
+This matrix describes implemented code, not a blanket validation claim. Current recorded checks are in [0.2.1 validation](VALIDATION-0.2.1.md); [0.2 validation](VALIDATION.md) is historical.
 
 | Capability | Current implementation | Boundary |
 |---|---|---|
