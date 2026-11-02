@@ -4,9 +4,11 @@
 
 A native PDF reader with a calm interface, editable handwriting and practical document tools. Built with **Kotlin and Jetpack Compose** for **Android 9+**. Your library and PDF operations stay on your device; no account, ads, analytics SDK or internet permission.
 
-**[Download 0.2.1 preview](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.1)** · [Install guide](docs/INSTALL.md) · [Feature coverage](docs/FEATURES.md) · [Documentation](docs/INDEX.md)
+**[0.2.2 preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2)** · [Install guide](docs/INSTALL.md) · [Feature coverage](docs/FEATURES.md) · [Documentation](docs/INDEX.md)
 
 > **Development preview.** The APK is debug signed and is not a store release. OCR, direct editing of existing page content, certificate signatures and secure redaction remain open. [See all limits and release gates →](docs/RELEASE.md)
+
+**0.2.2 improves page gestures:** focal pinch zoom, bounded panning with scroll handoff, double-tap zoom/reset and annotation coordinates that follow the zoomed page. The current-page indicator follows the most visible page in continuous reading. [Gesture changes and how to try them →](docs/UPGRADE-0.2.2.md)
 
 ## A little more room to read
 
@@ -23,6 +25,8 @@ A native PDF reader with a calm interface, editable handwriting and practical do
   </tr>
 </table>
 
+The screenshots show the **0.2.1** preview with generated sample documents; they are historical interface examples, not evidence for the 0.2.2 gesture changes.
+
 <details>
 <summary>Forest dark mode and large text</summary>
 <br>
@@ -34,7 +38,7 @@ Screenshots use generated sample documents. They show the 0.2.1 preview on an An
 
 ## What you can do
 
-- **Read comfortably:** continuous scrolling or horizontal pages, zoom, search, bookmarks, outlines, thumbnails and warm/night paper tones.
+- **Read comfortably:** continuous scrolling or horizontal pages, focal pinch zoom from 1× to 5×, double-tap zoom/reset, search, bookmarks, outlines, thumbnails and warm/night paper tones.
 - **Make your mark:** pen, pencil, marker and calligraphy; ten colors and custom HEX; weight, opacity and supported stylus pressure; undo/redo, erase, select and move. Saved Folio marks remain editable.
 - **Add context:** text labels, notes, shapes, arrows, stamps, visual signatures and basic form filling.
 - **Organize and export:** merge, extract, reorder, rotate, crop visible margins, insert/duplicate pages, watermarks, page numbers, split-to-ZIP, PNG pages and UTF-8 text.
@@ -45,7 +49,7 @@ Folio imports private copies and tools create derivatives or explicit exports. C
 
 ## Try the preview
 
-1. Download `Folio-0.2.1-preview.apk` from the [preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.1). This is a private repository, so GitHub access is required.
+1. Download `Folio-0.2.2-preview.apk` from the [preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2) when its assets are available. This is a private repository, so GitHub access is required.
 2. Open the APK on an Android 9+ phone and follow Android's installation prompt.
 3. Choose **Open PDF**. For writing, choose **Pen** and the sliders button with a color dot. **Read** stays pinned beside the tools.
 
@@ -73,9 +77,13 @@ The debug APK is written to `app/build/outputs/apk/debug/app-debug.apk`. Use `:a
 
 ## Verification, with clear limits
 
-The recorded **0.2.1** local checks include **51 passing tests**, **0 lint errors / 26 warnings**, a passing API 35 editor test, APK signature/alignment checks and manual light/dark/200% text checks. These are versioned results, not a promise that every PDF or device is covered. [Read the evidence and open checks →](docs/VALIDATION-0.2.1.md)
+The **0.2.2** patch passed **61 unit/framework tests**, **8 Android gesture/editor tests** on an API 35 emulator, and lint with **0 errors / 26 warnings**. The optimized preview was installed in place and launched on the connected phone. [Current evidence and limits →](docs/VALIDATION-0.2.2.md)
 
-[Android verification](.github/workflows/android.yml) builds debug/optimized APKs, compiles the device-test helper, runs local tests and lint, and retains artifacts for 14 days. The [full hosted Android check passed on 1 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013186), alongside the [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013214). CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
+See the [0.2.2 validation record](docs/VALIDATION-0.2.2.md) for this version's executed checks and remaining limits.
+
+The recorded **0.2.1** local checks include **51 passing tests**, **0 lint errors / 26 warnings**, a passing API 35 editor test, APK signature/alignment checks and manual light/dark/200% text checks. These are historical results for that version, not evidence for 0.2.2 or a promise that every PDF or device is covered. [Earlier evidence →](docs/VALIDATION-0.2.1.md)
+
+[Android verification](.github/workflows/android.yml) is configured to build debug/optimized APKs, compile the device-test helper, run local tests and lint, and retain artifacts for 14 days. The [hosted Android check on 1 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013186) and [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013214) passed before the 0.2.2 gesture patch; they are historical results. CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
 
 ## Find your way around
 

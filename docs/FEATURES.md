@@ -1,18 +1,18 @@
 # Feature coverage
 
-**Updated for Folio 0.2.1 on 28 October 2026.** The feature walkthrough is in [UPGRADE-0.2.md](UPGRADE-0.2.md); [0.2.1](UPGRADE-0.2.1.md) polishes the interface and incoming-document handling. Capabilities below describe implemented code; current verification is recorded separately.
+**Updated for Folio 0.2.2 on 2 November 2026.** The offline feature walkthrough is in [UPGRADE-0.2.md](UPGRADE-0.2.md); [0.2.1](UPGRADE-0.2.1.md) covers earlier interface polish and [0.2.2](UPGRADE-0.2.2.md) covers page gestures. Capabilities below describe implemented code; current verification is recorded separately.
 
-This matrix describes implemented code, not a blanket validation claim. Current recorded checks are in [0.2.1 validation](VALIDATION-0.2.1.md); [0.2 validation](VALIDATION.md) is historical.
+This matrix describes implemented code, not a blanket validation claim. Consult [0.2.2 validation](VALIDATION-0.2.2.md) for current checks and results. [0.2.1 validation](VALIDATION-0.2.1.md) and [0.2 validation](VALIDATION.md) remain historical.
 
 | Capability | Current implementation | Boundary |
 |---|---|---|
 | PDF library | Multiple-file import, chosen-folder import, search, sorting, stars, named collections, rename and local removal | Folder import is one-time, up to 100 PDFs and 16 nested levels; no unrestricted background device scan |
 | Opening PDFs | System file picker, Android Open With and Share PDF intents | Files copied into a private library; 500 MiB import limit |
-| Reading | Lazy vertical pages, horizontal paging, pinch and double-tap zoom, page jump, thumbnails, focus mode and saved progress | Rendering capped at 2,400 px width and 6 million pixels; not yet a tiled extreme-zoom renderer |
+| Reading | Lazy vertical pages, horizontal paging, focal pinch zoom at 1×–5×, 2.5× double-tap/reset, bounded pan with edge scroll/fling handoff, page jump, thumbnails, focus mode and saved progress | Continuous reading uses the most visible page for the page indicator/progress. Rendering capped at 2,400 px width and 6 million pixels; not yet a tiled extreme-zoom renderer |
 | Comfort | System/light/dark app themes, original/warm/night PDF tones, screen-awake preference | Night/warm modes transform rendered colors, including photographs |
 | Find and select | Text search with matching-page excerpts; selectable text view with font size, spacing and serif controls | Text tools limited to 2,500 pages / 8 million extracted characters; no OCR or semantic column reconstruction |
 | Navigation | Local page bookmarks, embedded outline, internal and named PDF destinations through Links panel | External links require confirmation and open another app |
-| Markup | Pen/pencil/marker/calligraphy; 10 colors/custom HEX; opacity/weight; pressure, stylus mode; shapes, text, notes, stamps; undo/redo, erase/select/move/edit; private drafts | New Folio marks are editable PDF annotation objects with appearances. Foreign annotation objects retained but not editable. Text/stamp basic Latin; note contents Unicode. Signatures are visual, not certificate-backed |
+| Markup | Pen/pencil/marker/calligraphy; 10 colors/custom HEX; opacity/weight; pressure, stylus mode; shapes, text, notes, stamps; undo/redo, erase/select/move/edit; private drafts; inverse page-coordinate mapping while zoomed | New Folio marks are editable PDF annotation objects with appearances. Foreign annotation objects retained but not editable. Text/stamp basic Latin; note contents Unicode. Signatures are visual, not certificate-backed |
 | Read aloud | Installed offline voices, speed/voice controls, page/forward reading, pause/resume/stop | No voice model bundled; device needs an installed non-network voice. No scanned-page OCR |
 | Forms | Text fields, checkboxes and choice fields; save as separate PDF | Read-only fields excluded. No XFA, certificate signatures, rich text or complex JavaScript form calculations |
 | Merge | Multiple PDFs in chosen order | Unlock protected documents first. Page import does not guarantee preservation of cross-document bookmarks, tagged structure, attachments or interactive forms |

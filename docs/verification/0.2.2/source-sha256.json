@@ -1,0 +1,8 @@
+{
+  "app/build.gradle.kts": "646d240b9dc004597a91f558b002daa33113d9ba5ab153df95403747f47b22ab",
+  "app/src/main/java/app/folio/reader/ui/EditablePdfPage.kt": "46edf225f538f567f9473c758ea08938788053dd4a73dd4249667d89d3433d4d",
+  "app/src/main/java/app/folio/reader/ui/ReaderScreen.kt": "17b282e9e503db2fb2ee5715d228aeaecbde1c4257c355ec62dd18d95e2b7d23",
+  "app/src/main/java/app/folio/reader/ui/PageViewport.kt": "5667dbe72f29649de319794e9dc011d82ef8f4d1861f316f1d0f01c15f6f3b39",
+  "app/src/main/java/app/folio/reader/ui/PageNavigationGestures.kt": "bc06f5c95cd69dc4d0f5c33c871e4faed0a3c175931cf426918f9bf7b6f7243e",
+  "app/src/main/java/app/folio/reader/ui/PageViewportSemantics.kt": "5e6733dd110450a6ed868b12e6904773c5b78c21c3cb6cf56f86ad52818505f6"
+}

@@ -1,0 +1,19 @@
+{
+  "version": "0.2.2",
+  "versionCode": 4,
+  "minSdk": 28,
+  "targetSdk": 36,
+  "bytes": 7502819,
+  "sha256": "42c0b1ad726f91febeec0eb9dab084b659bd3962d49c2572c4215b5cd45bd689",
+  "signatureV2": true,
+  "zipAlignmentPassed": true,
+  "internetPermission": false,
+  "broadStoragePermission": false,
+  "diagnosticActivity": false,
+  "signer": "local debug key - development preview",
+  "physicalDeviceModel": "24116RNC1I",
+  "physicalDeviceInstalled": true,
+  "physicalLaunchStatus": "ok",
+  "physicalInstallMode": "in-place update with adb install -r",
+  "physicalGestureBenchmarkPerformed": false
+}

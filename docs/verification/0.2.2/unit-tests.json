@@ -1,0 +1,50 @@
+[
+  {
+    "errors": 0,
+    "name": "app.folio.reader.EditorHitTest",
+    "tests": 3,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.ImagePreparationTest",
+    "tests": 5,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.MarkupTest",
+    "tests": 12,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.OfflinePdfToolsTest",
+    "tests": 11,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.PageSelectionTest",
+    "tests": 6,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.PageViewportTest",
+    "tests": 10,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.PdfEngineTest",
+    "tests": 10,
+    "failures": 0
+  },
+  {
+    "errors": 0,
+    "name": "app.folio.reader.ReadingAssistTest",
+    "tests": 4,
+    "failures": 0
+  }
+]

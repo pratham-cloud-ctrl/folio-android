@@ -27,9 +27,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,12 +75,29 @@ import kotlin.math.roundToInt
     var find by rememberSaveable { mutableStateOf("") }
     var paper by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
-    val list=rememberLazyListState(initialFirstVisibleItemIndex=doc.page)
-    val pager=rememberPagerState(initialPage=doc.page,pageCount={ doc.pages })
-    val current by remember(state.settings.horizontal,list,pager) { derivedStateOf { if(state.settings.horizontal) pager.currentPage else list.firstVisibleItemIndex } }
-    fun jump(page:Int) { scope.launch { if(state.settings.horizontal) pager.scrollToPage(page.coerceIn(0,doc.pages-1)) else list.scrollToItem(page.coerceIn(0,doc.pages-1)) } }
-    fun layout(horizontal:Boolean) { scope.launch { if(horizontal) pager.scrollToPage(current) else list.scrollToItem(current); model.settings(state.settings.copy(horizontal=horizontal)) } }
-    fun leave() { if(changed) discard=true else model.closeReader() }
+    val list=key(doc.id) { rememberLazyListState(initialFirstVisibleItemIndex=doc.page.coerceIn(0,doc.pages-1)) }
+    val pager=key(doc.id) { rememberPagerState(initialPage=doc.page.coerceIn(0,doc.pages-1),pageCount={ doc.pages }) }
+    val motion=remember(doc.id) { PageMotion() }
+    DisposableEffect(motion) { onDispose { motion.stop() } }
+    // Allow page-edge nested flings; Pager's default page connection rejects SideEffect deltas.
+    val pageConnection=remember { object:NestedScrollConnection {} }
+    val current by remember(state.settings.horizontal,list,pager) { derivedStateOf {
+        if(state.settings.horizontal) pager.currentPage else {
+            val info=list.layoutInfo
+            info.visibleItemsInfo.maxByOrNull { item ->
+                (minOf(item.offset+item.size,info.viewportEndOffset)-maxOf(item.offset,info.viewportStartOffset)).coerceAtLeast(0)
+            }?.index ?: list.firstVisibleItemIndex
+        }
+    } }
+    LaunchedEffect(mode) { motion.stop() }
+    fun jump(page:Int) { motion.stop(); scope.launch { if(state.settings.horizontal) pager.scrollToPage(page.coerceIn(0,doc.pages-1)) else list.scrollToItem(page.coerceIn(0,doc.pages-1)) } }
+    fun layout(horizontal:Boolean) {
+        motion.stop()
+        val target=current
+        model.settings(state.settings.copy(horizontal=horizontal))
+        scope.launch { if(horizontal) pager.scrollToPage(target) else list.scrollToItem(target) }
+    }
+    fun leave() { motion.stop(); if(changed) discard=true else model.closeReader() }
     BackHandler { if(panel!=null) panel=null else if(mode!=null) mode=null else if(!chrome) chrome=true else leave() }
     LaunchedEffect(file,retry) {
         renderError=null
@@ -168,15 +188,15 @@ import kotlin.math.roundToInt
             when {
                 renderError!=null -> Column(Modifier.align(Alignment.Center).padding(30.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text(renderError!!); TextButton(onClick={ retry++ }) { Text("Retry") }; TextButton(onClick=model::closeReader) { Text("Return to library") } }
                 client==null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                state.settings.horizontal -> HorizontalPager(pager,Modifier.fillMaxSize(),beyondViewportPageCount=1) { page ->
+                state.settings.horizontal -> HorizontalPager(pager,Modifier.fillMaxSize(),beyondViewportPageCount=1,pageNestedScrollConnection=pageConnection) { page ->
                     val pageScroll=rememberScrollState()
                     Box(Modifier.fillMaxSize().verticalScroll(pageScroll),contentAlignment=Alignment.Center) {
-                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },onNavigate={ delta -> pager.dispatchRawDelta(-delta.x); pageScroll.dispatchRawDelta(-delta.y) })
+                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion)
                     }
                 }
                 else -> LazyColumn(state=list,modifier=Modifier.widthIn(max=950.dp).fillMaxSize(),contentPadding=PaddingValues(horizontal=10.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     items(doc.pages,key={ it }) { page ->
-                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },onNavigate={ delta -> if(state.settings.horizontal) pager.dispatchRawDelta(-delta.x) else list.dispatchRawDelta(-delta.y) })
+                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion)
                     }
                 }
             }
@@ -203,7 +223,7 @@ import kotlin.math.roundToInt
             Row(Modifier.padding(vertical=18.dp),horizontalArrangement=Arrangement.spacedBy(8.dp)) {
                 listOf("original" to "Original","sepia" to "Warm","night" to "Night").forEach { (value,label) -> FilterChip(state.settings.paper==value,{ model.settings(state.settings.copy(paper=value)) },label={ Text(label) }) }
             }
-            Row(verticalAlignment=Alignment.CenterVertically) { Text("Horizontal page turns",Modifier.weight(1f)); Switch(state.settings.horizontal,{ layout(it) }) }
+            Row(verticalAlignment=Alignment.CenterVertically) { Text("Horizontal page turns",Modifier.weight(1f)); Switch(state.settings.horizontal,{ layout(it) },modifier=Modifier.semantics { contentDescription="Horizontal page turns" }) }
             Row(verticalAlignment=Alignment.CenterVertically) { Text("Use device brightness",Modifier.weight(1f)); Switch(brightness<0,{ brightness=if(it) -1f else .65f }) }
             if(brightness>=0) Slider(brightness,{ brightness=it },valueRange=.1f..1f)
             TextButton(onClick={ chrome=false; paper=false }) { Text("Enter focus mode") }

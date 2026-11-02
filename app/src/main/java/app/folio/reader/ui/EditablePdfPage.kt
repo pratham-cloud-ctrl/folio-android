@@ -2,6 +2,8 @@ package app.folio.reader.ui
 
 import android.graphics.Paint
 import android.graphics.Typeface
+import androidx.compose.animation.core.*
+import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.*
 import androidx.compose.foundation.layout.*
@@ -11,13 +13,18 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.input.pointer.*
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.input.nestedscroll.*
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.*
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import app.folio.reader.pdf.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.*
 import kotlin.math.*
 
 private fun tone(paper:String):ColorFilter? = when(paper) {
@@ -45,14 +52,19 @@ object MarkHitTest {
 }
 
 @Composable fun EditablePdfPage(renderer:RenderClient,page:Int,paper:String,marks:List<Mark>,mode:String?,brush:Brush,stylusOnly:Boolean,selectedId:String?,
-    onTap:()->Unit,onMark:(Mark)->Unit,onText:(Pair<Float,Float>)->Unit,onSelect:(String?)->Unit,onErase:(String)->Unit,onMove:(Mark)->Unit,onNavigate:(Offset)->Unit = {}) {
+    onTap:()->Unit,onMark:(Mark)->Unit,onText:(Pair<Float,Float>)->Unit,onSelect:(String?)->Unit,onErase:(String)->Unit,onMove:(Mark)->Unit,motion:PageMotion) {
     var pageSize by remember(renderer,page) { mutableStateOf(intArrayOf(595,842)) }
-    var width by remember { mutableIntStateOf(0) }
+    var measured by remember { mutableStateOf(Size.Zero) }
+    val width=measured.width.roundToInt()
     var bitmap by remember(renderer,page) { mutableStateOf<android.graphics.Bitmap?>(null) }
     var failure by remember { mutableStateOf(false) }
     var retry by remember { mutableIntStateOf(0) }
-    var scale by remember(renderer,page) { mutableFloatStateOf(1f) }
-    var pan by remember(renderer,page) { mutableStateOf(Offset.Zero) }
+    var viewport by remember(renderer,page) { mutableStateOf(PageViewport()) }
+    val scale=viewport.scale
+    val dispatcher=remember { NestedScrollDispatcher() }
+    val connection=remember { object:NestedScrollConnection {} }
+    val scope=rememberCoroutineScope()
+    val decay=rememberSplineBasedDecay<Offset>()
     val stroke=remember { mutableStateListOf<Pair<Float,Float>>() }
     val pressures=remember { mutableStateListOf<Float>() }
     val pendingErasure=remember { mutableStateListOf<String>() }
@@ -63,13 +75,38 @@ object MarkHitTest {
     val latestMove by rememberUpdatedState(onMove)
     val latestSelect by rememberUpdatedState(onSelect)
     val latestText by rememberUpdatedState(onText)
-    val latestNavigation by rememberUpdatedState(onNavigate)
-    fun transform(factor:Float,offset:Offset) {
-        scale=(scale*factor).coerceIn(1f,5f)
-        val maxX=width*(scale-1)/2; val maxY=width.toFloat()*pageSize[1]/pageSize[0]*(scale-1)/2
-        pan=Offset((pan.x+offset.x).coerceIn(-maxX,maxX),(pan.y+offset.y).coerceIn(-maxY,maxY))
+    val latestTap by rememberUpdatedState(onTap)
+    fun panBy(delta:Offset,source:NestedScrollSource):Offset {
+        val result=viewport.applyPan(measured,delta)
+        viewport=result.viewport
+        val consumed=delta-result.remaining
+        return consumed+dispatcher.dispatchPostScroll(consumed,result.remaining,source)
     }
-    val zoom=rememberTransformableState { factor,offset,_ -> transform(factor,offset) }
+    fun animateViewport(target:PageViewport) {
+        motion.stop()
+        val start=viewport
+        motion.job=scope.launch {
+            animate(0f,1f,animationSpec=tween(200)) { fraction,_ ->
+                viewport=PageViewport(start.scale+(target.scale-start.scale)*fraction,start.pan+(target.pan-start.pan)*fraction).normalized(measured)
+            }
+        }
+    }
+    fun fling(velocity:Velocity) {
+        motion.stop()
+        // The nested-scroll parent's scope survives lazy disposal long enough to finish/snap.
+        motion.job=dispatcher.coroutineScope.launch {
+            val initial=Offset(velocity.x.coerceIn(-10000f,10000f),velocity.y.coerceIn(-10000f,10000f))
+            if(initial.getDistance()>50f) {
+                var previous=Offset.Zero
+                AnimationState(typeConverter=Offset.VectorConverter,initialValue=Offset.Zero,initialVelocityVector=AnimationVector2D(initial.x,initial.y)).animateDecay(decay) {
+                    val delta=value-previous; previous=value
+                    val consumed=panBy(delta,NestedScrollSource.SideEffect)
+                    if(delta.getDistance()>.5f && consumed.getDistance()<.1f) cancelAnimation()
+                }
+            }
+            dispatcher.dispatchPostFling(velocity,Velocity.Zero)
+        }
+    }
     LaunchedEffect(renderer,page) { try { pageSize=renderer.size(page) } catch(e:CancellationException) { throw e } catch(_:Exception) { failure=true } }
     val renderWidth=(width*scale.coerceAtMost(2.5f)).roundToInt().coerceAtMost(2400)
     LaunchedEffect(renderer,page,renderWidth,retry) {
@@ -79,14 +116,26 @@ object MarkHitTest {
         }
     }
     val aspect=pageSize[1].toFloat()/pageSize[0]
-    Box(Modifier.fillMaxWidth().aspectRatio(1/aspect).onSizeChanged { width=it.width }.clipToBounds().background(if(paper=="night") Color(0xFF151B18) else Color.White),contentAlignment=Alignment.Center) {
-        val gestures=if(mode==null) Modifier.transformable(zoom,canPan={ scale>1f }).pointerInput(renderer,page) { detectTapGestures(onTap={ onTap() },onDoubleTap={ scale=if(scale>1.1f) 1f else 2.5f; pan=Offset.Zero }) }
+    val navigation=Modifier.nestedScroll(connection,dispatcher).pageNavigationGestures(renderer,page,mode,stylusOnly,
+        canPan={ type -> (mode==null && viewport.scale>1f) || (mode!=null && stylusOnly && type!=PointerType.Stylus && type!=PointerType.Eraser && mode !in listOf("select","text","note","stamp","check","cross")) },
+        onStart=motion::stop,
+        onPan={ panBy(it,NestedScrollSource.UserInput) },
+        onTransform={ centroid,factor,delta ->
+            viewport=viewport.transform(measured,centroid,factor)
+            panBy(delta,NestedScrollSource.UserInput)
+        },onEnd=::fling)
+    val gestures=if(mode==null) Modifier.pointerInput(renderer,page) {
+        detectTapGestures(onTap={ latestTap() },onDoubleTap={ animateViewport(viewport.doubleTap(measured,it)) })
+    }
         else Modifier.pointerInput(renderer,page,mode,brush,stylusOnly,aspect) {
             awaitEachGesture {
                 val down=awaitFirstDown(requireUnconsumed=false)
                 fun pressure(change:PointerInputChange)=if(change.type==PointerType.Stylus || change.type==PointerType.Eraser) change.pressure.coerceIn(.1f,2f) else 1f
                 if(stylusOnly && down.type!=PointerType.Stylus && down.type!=PointerType.Eraser && mode !in listOf("select","text","note","stamp","check","cross")) return@awaitEachGesture
-                fun normalize(offset:Offset)=(offset.x/size.width).coerceIn(0f,1f) to (offset.y/size.height).coerceIn(0f,1f)
+                fun normalize(offset:Offset):Pair<Float,Float> {
+                    val point=viewport.mapToPage(offset,measured)
+                    return (point.x/size.width).coerceIn(0f,1f) to (point.y/size.height).coerceIn(0f,1f)
+                }
                 val start=normalize(down.position)
                 val effective=if(down.type==PointerType.Eraser) "erase" else mode
                 down.consume()
@@ -102,16 +151,14 @@ object MarkHitTest {
                 try {
                 do {
                     val event=awaitPointerEvent()
-                    if(event.changes.count { it.pressed }>1) {
-                        multitouch=true; stroke.clear(); pressures.clear(); pendingErasure.clear(); moving=null
-                        val factor=event.calculateZoom(); val movement=event.calculatePan()
-                        if(scale<=1.01f && kotlin.math.abs(factor-1f)<.01f) latestNavigation(movement) else transform(factor,movement)
-                        event.changes.forEach { it.consume() }
+                    if(event.changes.any { it.isConsumed } || event.changes.count { it.pressed }>1) {
+                        multitouch=true
+                        break
                     } else {
                         val change=event.changes.firstOrNull { it.id==down.id } ?: break
                         if(change.pressed) {
                             last=normalize(change.position)
-                            moved=moved || hypot((last.first-start.first)*size.width,(last.second-start.second)*size.height)>viewConfiguration.touchSlop
+                            moved=moved || (change.position-down.position).getDistance()>viewConfiguration.touchSlop
                             if(!multitouch) when(effective) {
                                 "erase" -> eraseAt(last)
                                 "select" -> selected?.let { original ->
@@ -146,7 +193,19 @@ object MarkHitTest {
                 }
             }
         }
-        Box(Modifier.fillMaxSize().graphicsLayer { scaleX=scale; scaleY=scale; translationX=pan.x; translationY=pan.y }.then(gestures)) {
+    Box(Modifier.fillMaxWidth().aspectRatio(1/aspect).onSizeChanged {
+        measured=Size(it.width.toFloat(),it.height.toFloat()); viewport=viewport.normalized(measured)
+    }.clipToBounds().background(if(paper=="night") Color(0xFF151B18) else Color.White).testTag("pdf-page-$page").semantics {
+        pageScale=viewport.scale; pagePanX=viewport.pan.x; pagePanY=viewport.pan.y
+        pageWidth=measured.width; pageHeight=measured.height
+        stateDescription="${(viewport.scale*100).roundToInt()}% zoom"
+        customActions=listOf(
+            CustomAccessibilityAction("Zoom in") { animateViewport(viewport.transform(measured,measured.center,1.5f)); true },
+            CustomAccessibilityAction("Zoom out") { animateViewport(viewport.transform(measured,measured.center,1f/1.5f)); true },
+            CustomAccessibilityAction("Fit page width") { animateViewport(PageViewport()); true }
+        )
+    }.then(navigation).then(gestures),contentAlignment=Alignment.Center) {
+        Box(Modifier.fillMaxSize().graphicsLayer { scaleX=viewport.scale; scaleY=viewport.scale; translationX=viewport.pan.x; translationY=viewport.pan.y }) {
             bitmap?.let { Image(it.asImageBitmap(),"Page ${page+1}",Modifier.fillMaxSize(),colorFilter=tone(paper)) }
             Canvas(Modifier.fillMaxSize()) {
                 val activeStroke=if(stroke.isNotEmpty()) listOf(brush.mark(page,mode ?: "draw",if(mode in listOf("line","arrow","rectangle","ellipse","underline","strikeout")) listOf(stroke.first(),stroke.last()) else stroke.toList(),pressures=if(mode in listOf("draw","sign","highlight")) pressures.toList() else emptyList())) else emptyList()
@@ -192,5 +251,8 @@ object MarkHitTest {
         }
         if(bitmap==null && !failure) CircularProgressIndicator(Modifier.size(24.dp),strokeWidth=2.dp)
         if(failure) TextButton(onClick={ retry++ }) { Text("Retry page ${page+1}") }
+        if(scale>1.01f) Surface(onClick={ animateViewport(PageViewport()) },modifier=Modifier.align(Alignment.TopEnd).padding(12.dp),shape=MaterialTheme.shapes.large,tonalElevation=3.dp) {
+            Text("${(scale*100).roundToInt()}% · Reset",Modifier.padding(horizontal=14.dp,vertical=12.dp),style=MaterialTheme.typography.labelLarge)
+        }
     }
 }
