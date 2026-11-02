@@ -36,4 +36,6 @@ The phone result confirms installation and launch of the optimized artifact. The
 
 The 26 lint warnings remain visible and include dependency updates, backup configuration, API/style suggestions and a dependency trust-manager warning. The preview uses the local debug signing key; a CI build may have a different signer. Original 0.2.1 release assets and historical validation records are preserved.
 
-Hosted verification is tracked separately from the executed local/device checks above. The Android workflow builds and runs host tests/lint; it does not execute emulator pointer tests.
+Hosted [Android verification passed](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040602) for source commit `8a9d9669a44ee73df455a193d9df8cec40a5298f`, alongside [repository checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040578). The Android workflow built debug/optimized APKs and the instrumentation helper, ran host tests/lint, and uploaded artifacts. It does not execute emulator pointer tests; those are the separately recorded local results above.
+
+The [v0.2.2 prerelease](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2) points to that source commit. Its accompanying source ZIP is a snapshot of that commit; later documentation may record the completed hosted run without changing the APK or archived implementation.

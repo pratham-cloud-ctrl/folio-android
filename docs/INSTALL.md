@@ -6,7 +6,7 @@ Folio supports **Android 9 / API 28 and newer**. This guide targets **0.2.2 / ve
 
 ## Download
 
-Open the [v0.2.2 preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2) and expand **Assets** when they are published after validation:
+Open the [v0.2.2 preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2) and expand **Assets**:
 
 | File | Purpose |
 |---|---|

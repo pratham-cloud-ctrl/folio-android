@@ -39,4 +39,4 @@ In continuous reading, the page with the greatest visible region supplies the pa
 4. Double-tap to zoom/reset; check the page number as the next page becomes mostly visible.
 5. Choose **Pen**, zoom with two fingers, add a mark, then save and reopen a copy to inspect placement.
 
-The expected release location is [v0.2.2](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2); follow the [installation guide](INSTALL.md) when assets are available. The **0.2.1** screenshots and earlier local/hosted test results remain historical evidence. Device coverage, physical stylus behavior, broad PDF compatibility, measured performance and the [consumer release gates](RELEASE.md) remain separate work.
+Download the [v0.2.2 preview](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.2.2) and follow the [installation guide](INSTALL.md). The **0.2.1** screenshots and earlier local/hosted test results remain historical evidence. Device coverage, physical stylus behavior, broad PDF compatibility, measured performance and the [consumer release gates](RELEASE.md) remain separate work.

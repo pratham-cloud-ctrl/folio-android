@@ -83,7 +83,7 @@ See the [0.2.2 validation record](docs/VALIDATION-0.2.2.md) for this version's e
 
 The recorded **0.2.1** local checks include **51 passing tests**, **0 lint errors / 26 warnings**, a passing API 35 editor test, APK signature/alignment checks and manual light/dark/200% text checks. These are historical results for that version, not evidence for 0.2.2 or a promise that every PDF or device is covered. [Earlier evidence →](docs/VALIDATION-0.2.1.md)
 
-[Android verification](.github/workflows/android.yml) is configured to build debug/optimized APKs, compile the device-test helper, run local tests and lint, and retain artifacts for 14 days. The [hosted Android check on 1 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013186) and [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41334013214) passed before the 0.2.2 gesture patch; they are historical results. CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
+[Android verification](.github/workflows/android.yml) builds debug/optimized APKs, compiles the device-test helper, runs host tests and lint, and retains artifacts for 14 days. The [0.2.2 hosted Android check passed on 2 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040602), alongside the [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040578). CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
 
 ## Find your way around
 
