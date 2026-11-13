@@ -1,0 +1,7 @@
+Starting: Intent { cmp=app.folio.reader/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: app.folio.reader/.MainActivity
+TotalTime: 5063
+WaitTime: 5089
+Complete

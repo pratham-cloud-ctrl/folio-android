@@ -56,27 +56,40 @@ data class Brush(val color:Int=0xFF264F3D.toInt(),val width:Float=.004f,val opac
 val editingTools=listOf("draw" to "Pen","highlight" to "Highlight","text" to "Text","note" to "Note","sign" to "Sign","line" to "Line","arrow" to "Arrow","rectangle" to "Box","ellipse" to "Ellipse","underline" to "Underline","strikeout" to "Strikeout","stamp" to "Stamp","check" to "Check","cross" to "Cross","erase" to "Eraser","select" to "Select")
 
 @Composable fun EditorToolbar(mode:String?,onMode:(String?)->Unit,brush:Brush,onOptions:()->Unit,canUndo:Boolean,canRedo:Boolean,undo:()->Unit,redo:()->Unit,changed:Boolean,onSave:()->Unit,onAnnotations:()->Unit,enabled:Boolean) {
+    var allTools by remember { mutableStateOf(false) }
     Surface(color=MaterialTheme.colorScheme.background) {
         Column {
             Row(Modifier.fillMaxWidth().padding(horizontal=12.dp),horizontalArrangement=Arrangement.spacedBy(8.dp),verticalAlignment=Alignment.CenterVertically) {
                 FilterChip(selected=mode==null,onClick={ onMode(null) },label={ Text("Read",maxLines=1) },modifier=Modifier.heightIn(min=48.dp).semantics { contentDescription="Read mode" })
                 VerticalDivider(Modifier.height(24.dp))
                 Row(Modifier.weight(1f).horizontalScroll(rememberScrollState()),horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
-                    editingTools.forEach { (value,title) -> FilterChip(selected=mode==value,onClick={ onMode(if(mode==value) null else value) },label={ Text(title,maxLines=1) },enabled=enabled,modifier=Modifier.heightIn(min=48.dp)) }
+                    val visibleTools=if(mode==null) listOf("draw" to "Pen","textselect" to "Select text","highlight" to "Highlight") else listOf("textselect" to "Select text")+editingTools
+                    visibleTools.forEach { (value,title) -> FilterChip(selected=mode==value,onClick={ onMode(if(mode==value) null else value) },label={ Text(title,maxLines=1) },enabled=enabled || value=="textselect",modifier=Modifier.heightIn(min=48.dp)) }
                 }
-                if(mode!=null && mode !in listOf("erase","select")) FilledTonalIconButton(onClick=onOptions,modifier=Modifier.size(48.dp).semantics { contentDescription="Writing style options" }) {
+                if(mode==null || mode=="textselect") IconButton(onClick={ allTools=true }) { Icon(Icons.Outlined.MoreVert,"All annotation tools") }
+                else if(mode !in listOf("erase","select")) FilledTonalIconButton(onClick=onOptions,modifier=Modifier.size(48.dp).semantics { contentDescription="Writing style options" }) {
                     Box(Modifier.size(28.dp)) {
                         Icon(Icons.Outlined.Tune,null,Modifier.align(Alignment.Center))
                         Box(Modifier.align(Alignment.BottomEnd).size(11.dp).clip(CircleShape).background(Color(brush.color)).border(1.dp,MaterialTheme.colorScheme.outline,CircleShape))
                     }
                 }
             }
-            FlowRow(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            if(mode!=null && mode!="textselect" || changed || canUndo || canRedo) FlowRow(Modifier.fillMaxWidth().padding(horizontal=12.dp,vertical=4.dp),horizontalArrangement=Arrangement.SpaceBetween,verticalArrangement=Arrangement.spacedBy(4.dp)) {
                 IconButton(onClick=undo,enabled=canUndo,modifier=Modifier.size(48.dp)) { Icon(Icons.AutoMirrored.Outlined.Undo,"Undo edit") }
                 TextButton(onClick=redo,enabled=canRedo,modifier=Modifier.heightIn(min=48.dp).widthIn(min=56.dp).semantics { contentDescription="Redo edit" }) { Text("Redo") }
                 TextButton(onClick=onAnnotations,modifier=Modifier.heightIn(min=48.dp).widthIn(min=56.dp).semantics { contentDescription="View document marks" }) { Text("Marks") }
                 FilledTonalButton(onClick=onSave,enabled=changed,modifier=Modifier.heightIn(min=48.dp).widthIn(min=112.dp)) { Text("Save copy",maxLines=1) }
             }
+        }
+    }
+    if(allTools) ModalBottomSheet(onDismissRequest={ allTools=false }) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=30.dp)) {
+            Text("Make your mark",style=MaterialTheme.typography.headlineMedium)
+            Text("Choose a tool. Two fingers always move the page.",style=MaterialTheme.typography.bodyMedium,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(vertical=12.dp))
+            FlowRow(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                editingTools.forEach { (value,title) -> FilterChip(selected=mode==value,onClick={ onMode(value); allTools=false },label={ Text(title) },enabled=enabled,modifier=Modifier.heightIn(min=48.dp)) }
+            }
+            TextButton(onClick={ onAnnotations(); allTools=false }) { Text("View marks & notes") }
         }
     }
 }
@@ -188,7 +201,7 @@ private val palette=listOf("Ink" to 0xFF18232D.toInt(),"Red" to 0xFFD63C42.toInt
 
 @Composable fun MarkInspector(mark:Mark,onChange:(Mark)->Unit,onDelete:()->Unit,onDismiss:()->Unit) {
     var value by remember(mark.id) { mutableStateOf(mark) }
-    val valid=(value.kind !in listOf("text","stamp") || value.text.isNotBlank()) && value.text.all { it=='\n' || if(value.kind=="note") !it.isISOControl() else it.code in 32..126 }
+    val valid=if(value.kind in listOf("text","stamp")) value.text.isNotBlank() && value.text.all { it=='\n' || it.code in 32..126 } else true
     ModalBottomSheet(onDismissRequest=onDismiss,sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal=24.dp).padding(bottom=30.dp),verticalArrangement=Arrangement.spacedBy(14.dp)) {
             Text("Edit ${editingTools.firstOrNull { it.first==mark.kind }?.second?.lowercase() ?: mark.kind}.",style=MaterialTheme.typography.headlineMedium)

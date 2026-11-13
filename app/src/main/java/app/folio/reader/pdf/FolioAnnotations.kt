@@ -29,6 +29,11 @@ object FolioAnnotations {
         require(encoded.length<=8_000_000)
         val metadata=JSONObject(encoded)
         val mark=MarkJson.decode(metadata)
+        if(mark.textBounds.isNotEmpty()) require(annotation.subtype==when(mark.kind) {
+            "underline" -> PDAnnotationTextMarkup.SUB_TYPE_UNDERLINE
+            "strikeout" -> PDAnnotationTextMarkup.SUB_TYPE_STRIKEOUT
+            else -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT
+        })
         require(name==PREFIX+mark.id)
         // If another editor changed a standard object while retaining our private extension,
         // keep its actual appearance instead of hiding it behind stale Folio overlay coordinates.
@@ -36,6 +41,11 @@ object FolioAnnotations {
             val rect=annotation.rectangle ?: error("Missing annotation rectangle")
             val actual=listOf(rect.lowerLeftX,rect.lowerLeftY,rect.upperRightX,rect.upperRightY)
             require(bounds.length()==4 && actual.indices.all { abs(actual[it]-bounds.getDouble(it))<.02 })
+        }
+        metadata.optJSONArray("pdfQuadPoints")?.let { encoded ->
+            require(annotation is PDAnnotationTextMarkup)
+            val actual=annotation.quadPoints ?: floatArrayOf()
+            require(actual.size==encoded.length() && actual.indices.all { abs(actual[it]-encoded.getDouble(it))<.02 })
         }
         require(annotation.contents.orEmpty()==mark.text)
         if(annotation is PDAnnotationMarkup) require(abs(annotation.constantOpacity-mark.opacity)<.001f)
@@ -55,6 +65,16 @@ object FolioAnnotations {
         }
     }
 
+    /** Duplicated pages must not share an editable mark identity with their source page. */
+    fun renewEditingIdentity(annotation:PDAnnotation) {
+        if(read(annotation)==null) return
+        val metadata=JSONObject(annotation.cosObject.getString(METADATA))
+        val identity=java.util.UUID.randomUUID().toString()
+        metadata.put("id",identity)
+        annotation.cosObject.setString(METADATA,metadata.toString())
+        annotation.annotationName=PREFIX+identity
+    }
+
     fun add(doc:PDDocument,mark:Mark) {
         mark.validated()
         require(mark.page<doc.numberOfPages) { "An annotation refers to a missing page." }
@@ -71,8 +91,9 @@ object FolioAnnotations {
             val h=if(mark.kind=="note") 22f else textHeight
             listOf(top,(top.first+w/space.width) to top.second,top.first to (top.second+h/space.height),(top.first+w/space.width) to (top.second+h/space.height))
         } else emptyList()
-        val nativePoints=(segments.flatMap { listOf(it.start,it.end) }+textCorners+mark.points).map(space::position)
-        val pad=(segments.maxOfOrNull { it.width } ?: .002f)*space.width/2+2f
+        val regions=mark.textBounds.flatMap { bounds -> listOf(bounds.left to bounds.top,bounds.right to bounds.top,bounds.left to bounds.bottom,bounds.right to bounds.bottom) }
+        val nativePoints=(segments.flatMap { listOf(it.start,it.end) }+textCorners+mark.points+regions).map(space::position)
+        val pad=maxOf(segments.maxOfOrNull { it.width } ?: .002f,if(mark.textBounds.isNotEmpty() && mark.kind!="highlight") mark.width else .002f)*space.width/2+2f
         val x=nativePoints.minOf { it.first }-pad; val y=nativePoints.minOf { it.second }-pad
         val rect=PDRectangle(x,y,(nativePoints.maxOf { it.first }-x+pad).coerceAtLeast(1f),(nativePoints.maxOf { it.second }-y+pad).coerceAtLeast(1f))
         val annotation:PDAnnotationMarkup=when(mark.kind) {
@@ -88,7 +109,8 @@ object FolioAnnotations {
                 else -> PDAnnotationTextMarkup.SUB_TYPE_HIGHLIGHT
             }).apply {
                 // QuadPoints are standard metadata; the explicit appearance preserves freehand highlighter paths.
-                quadPoints=floatArrayOf(rect.lowerLeftX,rect.upperRightY,rect.upperRightX,rect.upperRightY,rect.lowerLeftX,rect.lowerLeftY,rect.upperRightX,rect.lowerLeftY)
+                quadPoints=if(mark.textBounds.isEmpty()) floatArrayOf(rect.lowerLeftX,rect.upperRightY,rect.upperRightX,rect.upperRightY,rect.lowerLeftX,rect.lowerLeftY,rect.upperRightX,rect.lowerLeftY)
+                    else regions.flatMap { point -> space.position(point).let { listOf(it.first,it.second) } }.toFloatArray()
             }
             "note" -> PDAnnotationText().apply { name=PDAnnotationText.NAME_NOTE; open=false }
             "text","stamp" -> PDAnnotationMarkup().apply {
@@ -115,7 +137,9 @@ object FolioAnnotations {
         annotation.borderStyle=PDBorderStyleDictionary().apply { width=mark.width*space.width }
         annotation.isPrinted=true
         annotation.setPage(page)
-        annotation.cosObject.setString(METADATA,MarkJson.encode(mark).put("pdfBounds",JSONArray().put(rect.lowerLeftX).put(rect.lowerLeftY).put(rect.upperRightX).put(rect.upperRightY)).toString())
+        val metadata=MarkJson.encode(mark).put("pdfBounds",JSONArray().put(rect.lowerLeftX).put(rect.lowerLeftY).put(rect.upperRightX).put(rect.upperRightY))
+        if(mark.textBounds.isNotEmpty() && annotation is PDAnnotationTextMarkup) metadata.put("pdfQuadPoints",JSONArray().apply { annotation.quadPoints.forEach { put(it) } })
+        annotation.cosObject.setString(METADATA,metadata.toString())
         val appearance=PDAppearanceStream(doc).apply {
             resources=PDResources().apply { put(COSName.getPDFName("FolioFont"),font) }
             setBBox(PDRectangle(rect.width,rect.height))
@@ -125,6 +149,21 @@ object FolioAnnotations {
             stream.setStrokingColor(red,green,blue); stream.setNonStrokingColor(red,green,blue)
             stream.setGraphicsStateParameters(PDExtendedGraphicsState().apply { strokingAlphaConstant=StrokeGeometry.opacity(mark); nonStrokingAlphaConstant=StrokeGeometry.opacity(mark) })
             stream.setLineCapStyle(if(mark.style=="marker") 2 else 1); stream.setLineJoinStyle(1)
+            if(mark.textBounds.isNotEmpty()) {
+                mark.textBounds.forEach { bounds ->
+                    if(mark.kind=="highlight") {
+                        val corners=listOf(bounds.left to bounds.top,bounds.right to bounds.top,bounds.right to bounds.bottom,bounds.left to bounds.bottom).map(::local)
+                        stream.moveTo(corners.first().first,corners.first().second)
+                        corners.drop(1).forEach { stream.lineTo(it.first,it.second) }
+                        stream.closePath(); stream.fill()
+                    } else {
+                        val y=if(mark.kind=="underline") bounds.bottom else (bounds.top+bounds.bottom)/2
+                        val a=local(bounds.left to y); val b=local(bounds.right to y)
+                        stream.setLineWidth(mark.width*space.width)
+                        stream.moveTo(a.first,a.second); stream.lineTo(b.first,b.second); stream.stroke()
+                    }
+                }
+            } else
             when(mark.kind) {
                 "text","stamp" -> {
                     val ascent=font.fontDescriptor.ascent/1000*mark.textSize

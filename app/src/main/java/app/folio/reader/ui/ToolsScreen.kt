@@ -68,6 +68,7 @@ private val toolGroups=linkedMapOf(
 }
 
 @Composable fun ToolDialog(tool:String,documents:List<Document>,model:AppModel,onDismiss:()->Unit) {
+    if(tool=="Organize pages") { OrganizerDocumentPicker(documents,model,onDismiss); return }
     var selected by remember { mutableStateOf<List<Document>>(emptyList()) }
     var pages by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }

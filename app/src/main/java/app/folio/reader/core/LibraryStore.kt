@@ -37,6 +37,22 @@ class LibraryStore(val context: Context) : SQLiteOpenHelper(context, "folio.db",
         }
         writableDatabase.update("documents", values, "id=?", arrayOf(doc.id))
     }
+    /** Update only the requested library columns, preserving reading progress and concurrent metadata. */
+    @Synchronized fun updateBatch(ids:Collection<String>,starred:Boolean?=null,collection:String?=null):Int {
+        require(starred!=null || collection!=null) { "Choose a library change." }
+        val values=ContentValues().apply {
+            starred?.let { put("starred",it) }
+            collection?.let { put("collection",it.trim().take(160)) }
+        }
+        val database=writableDatabase
+        var updated=0
+        database.beginTransaction()
+        try {
+            ids.distinct().forEach { id -> updated+=database.update("documents",values,"id=?",arrayOf(id)) }
+            database.setTransactionSuccessful()
+        } finally { database.endTransaction() }
+        return updated
+    }
     @Synchronized fun reading(id:String,page:Int,pages:Int?=null,opened:Long?=null) {
         val values=ContentValues().apply { put("page",page); pages?.let { put("pages",it) }; opened?.let { put("opened",it) } }
         writableDatabase.update("documents",values,"id=?",arrayOf(id))

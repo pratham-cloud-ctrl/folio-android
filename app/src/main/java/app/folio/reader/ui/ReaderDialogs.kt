@@ -14,6 +14,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import app.folio.reader.AppModel
@@ -25,7 +27,11 @@ import kotlinx.coroutines.withContext
 @Composable fun PageJumpDialog(count:Int,current:Int,onDismiss:()->Unit,onJump:(Int)->Unit) {
     var page by rememberSaveable { mutableStateOf((current+1).toString()) }
     val valid=page.toIntOrNull()?.let { it in 1..count } ?: false
-    AlertDialog(onDismissRequest=onDismiss,title={ Text("Go to page") },text={ OutlinedTextField(page,{ page=it.filter(Char::isDigit).take(7) },label={ Text("Page 1–$count") },singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),isError=!valid) },confirmButton={ TextButton(enabled=valid,onClick={ onJump(page.toInt()-1) }) { Text("Go") } },dismissButton={ TextButton(onClick=onDismiss) { Text("Cancel") } })
+    AlertDialog(onDismissRequest=onDismiss,title={ Text("Go to page") },text={ Column {
+        OutlinedTextField(page,{ page=it.filter(Char::isDigit).take(7) },label={ Text("Page 1–$count") },singleLine=true,keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Number),isError=!valid)
+        if(count>1) Slider(value=(page.toIntOrNull() ?: current+1).coerceIn(1,count).toFloat(),onValueChange={ page=it.toInt().coerceIn(1,count).toString() },valueRange=1f..count.toFloat(),modifier=Modifier.padding(top=16.dp).semantics { contentDescription="Document position" })
+        Text("Drag to browse, or enter a page number.",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant)
+    } },confirmButton={ TextButton(enabled=valid,onClick={ onJump(page.toInt()-1) }) { Text("Go") } },dismissButton={ TextButton(onClick=onDismiss) { Text("Cancel") } })
 }
 
 @Composable fun PageGrid(renderer:RenderClient,count:Int,current:Int,onDismiss:()->Unit,onJump:(Int)->Unit) {

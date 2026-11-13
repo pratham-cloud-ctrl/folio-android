@@ -1,0 +1,16 @@
+{
+  "version": "0.3.0",
+  "versionCode": 5,
+  "minSdk": 28,
+  "targetSdk": 36,
+  "bytes": 7633891,
+  "sha256": "fc156c003548459b91596d1560f6af90d6e7bccf9cb7a9879898f9d4e7c617a4",
+  "signatureV2": true,
+  "zipAlignmentPassed": true,
+  "internetPermission": false,
+  "broadStoragePermission": false,
+  "diagnosticActivity": false,
+  "signer": "local debug key - development preview",
+  "physicalDeviceInstalled": false,
+  "optimizedEmulatorInstalledAndLaunched": true
+}

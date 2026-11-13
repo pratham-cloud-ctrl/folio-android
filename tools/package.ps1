@@ -1,4 +1,4 @@
-param([string]$OutputDirectory = 'dist',[string]$Version='0.2.2')
+param([string]$OutputDirectory = 'dist',[string]$Version='0.3.0')
 $ErrorActionPreference='Stop'
 $projectRoot=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $destination=[IO.Path]::GetFullPath((Join-Path $projectRoot $OutputDirectory))

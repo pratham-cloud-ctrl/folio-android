@@ -169,7 +169,31 @@ class AppModel(application: Application, private val saved: SavedStateHandle) : 
         }
     }
     fun update(doc: Document) { viewModelScope.launch(Dispatchers.IO) { store.update(doc); refresh() } }
-    fun remove(doc: Document) = runTask("Removing local copy…") { store.remove(doc); drafts.delete(doc.id); refresh() }
+    fun remove(doc: Document) = runTask("Removing local copy…") { store.remove(doc); withContext(draftWrites) { drafts.delete(doc.id) }; refresh() }
+    fun batchStar(documents:List<Document>,starred:Boolean) = runTask("Updating stars…") {
+        try { store.updateBatch(documents.map { it.id },starred=starred) } finally { refresh() }
+    }
+    fun batchCollection(documents:List<Document>,collection:String) = runTask("Organizing your library…") {
+        try { store.updateBatch(documents.map { it.id },collection=collection) } finally { refresh() }
+    }
+    fun batchRemove(documents:List<Document>) = runTask("Removing local copies…") {
+        try {
+            documents.distinctBy { it.id }.forEach { doc ->
+                currentCoroutineContext().ensureActive()
+                check(state.value.active?.id!=doc.id) { "Close this document before removing it." }
+                store.remove(doc); withContext(draftWrites) { drafts.delete(doc.id) }
+            }
+        } finally { refresh() }
+    }
+    fun batchMerge(documents:List<Document>,name:String) {
+        val snapshot=documents.distinctBy { it.id }
+        result("Combining documents…",name) {
+            require(snapshot.size>=2) { "Choose at least two PDFs." }
+            require(snapshot.size<=100) { "Choose at most 100 PDFs at once." }
+            require(snapshot.none { it.locked }) { "Unlock protected documents before merging." }
+            engine.merge(snapshot.map(store::file))
+        }
+    }
     fun draft(marks:List<Mark>) {
         val id=state.value.active?.id ?: return
         if(marks==state.value.draft || !state.value.canAnnotate) return

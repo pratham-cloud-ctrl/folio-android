@@ -1,8 +1,8 @@
 # Developing Folio
 
-Folio is a native Kotlin/Jetpack Compose Android app. The current source version is **0.2.2 / version code 4, a development preview**. Building successfully does not establish consumer readiness or feature parity with another reader.
+Folio is a native Kotlin/Jetpack Compose Android app. The current source version is **0.3.0 / version code 5, a development preview**. Building successfully does not establish consumer readiness or feature parity with another reader.
 
-[Project overview](../README.md) · [Feature coverage](FEATURES.md) · [Current-version validation](VALIDATION-0.2.2.md) · [Gesture changes](UPGRADE-0.2.2.md) · [Release gates](RELEASE.md) · [Privacy behavior](PRIVACY.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
+[Project overview](../README.md) · [Feature coverage](FEATURES.md) · [Current-version validation](VALIDATION-0.3.0.md) · [0.3.0 changes](UPGRADE-0.3.0.md) · [Earlier gesture changes](UPGRADE-0.2.2.md) · [Release gates](RELEASE.md) · [Privacy behavior](PRIVACY.md) · [Third-party notices](../THIRD_PARTY_NOTICES.md)
 
 On this page: [Setup](#setup) · [Build and test](#build-and-test) · [Variants and signing](#variants-and-signing) · [Native diagnostics](#native-diagnostics) · [Packaging](#packaging) · [Code map](#code-map) · [Data behavior](#data-behavior) · [Validation boundaries](#validation-boundaries)
 
@@ -87,7 +87,7 @@ Device tests install and launch the app and test helper, navigate the interface,
 | Lint HTML | `app/build/reports/lint-results-debug.html` |
 | Device test reports | `app/build/reports/androidTests/connected/` |
 
-The [Android workflow](../.github/workflows/android.yml) builds debug and optimized preview APKs, compiles the instrumentation helper, runs unit/framework tests and lint, and uploads APKs/reports for 14 days. It uses Ubuntu 24.04 and JDK 17. It does not run an emulator. The [0.2.2 hosted run passed on 2 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040602); see the [current verification record](VALIDATION-0.2.2.md) for the separate local pointer-test results. The [0.2.1 verification](VALIDATION-0.2.1.md) preserves its historical billing-blocked attempt and local device evidence. Android CI runs for app/build-input changes or manual dispatch; documentation has its own lightweight [repository checks](../.github/workflows/repository.yml).
+The [Android workflow](../.github/workflows/android.yml) builds debug and optimized preview APKs, compiles the instrumentation helper, runs unit/framework tests and lint, and uploads APKs/reports for 14 days. It uses Ubuntu 24.04 and JDK 17. It does not run an emulator. The [0.2.2 hosted run passed on 2 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040602); its [validation record](VALIDATION-0.2.2.md) preserves the separate local pointer-test results. This is historical evidence. Record current results in [0.3.0 validation](VALIDATION-0.3.0.md). The [0.2.1 verification](VALIDATION-0.2.1.md) preserves its historical billing-blocked attempt and local device evidence. Android CI runs for app/build-input changes or manual dispatch; documentation has its own lightweight [repository checks](../.github/workflows/repository.yml).
 
 ## Variants and signing
 
@@ -132,7 +132,7 @@ Build the preview from the same checkout first, then run:
 
 ```powershell
 .\gradlew.bat :app:assemblePreview
-pwsh -File .\tools\package.ps1 -Version 0.2.2
+pwsh -File .\tools\package.ps1 -Version 0.3.0
 ```
 
 Use the version declared in [app/build.gradle.kts](../app/build.gradle.kts); the helper rejects a different requested version. It restricts the archive to Folio source paths and excludes local tool material, build output, `dist/` and unrelated projects. Verify the output and recorded checksums before sharing it. Packaging alone does not establish that an APK was built from the accompanying source.
@@ -150,6 +150,9 @@ Use the version declared in [app/build.gradle.kts](../app/build.gradle.kts); the
 | PDF operations | [PdfEngine](../app/src/main/java/app/folio/reader/pdf/PdfEngine.kt) and other files in `pdf/` use PDFBox Android for document operations, extraction, forms, encryption and saved marks. Mixed memory/disk scratch uses a 24 MiB memory allowance; parsing for these tools remains in the app process. |
 | Interface | [FolioApp](../app/src/main/java/app/folio/reader/ui/FolioApp.kt) routes library, reader, workbench and settings. [ReaderScreen](../app/src/main/java/app/folio/reader/ui/ReaderScreen.kt), [ReadingAssist](../app/src/main/java/app/folio/reader/ui/ReadingAssist.kt) and [ImagePreparationDialog](../app/src/main/java/app/folio/reader/ui/ImagePreparationDialog.kt) contain the reading, offline assistance and manual image-preparation flows. |
 | Page gestures | [PageViewport](../app/src/main/java/app/folio/reader/ui/PageViewport.kt) contains focal zoom, bounded pan and inverse coordinate math. [PageNavigationGestures](../app/src/main/java/app/folio/reader/ui/PageNavigationGestures.kt) arbitrates page movement; [EditablePdfPage](../app/src/main/java/app/folio/reader/ui/EditablePdfPage.kt) applies transforms, maps ink coordinates and hands remaining movement to native scrolling. |
+| Text selection and search | [PdfTextIndex](../app/src/main/java/app/folio/reader/pdf/PdfTextIndex.kt) builds bounded page indexes from the permitted source text. [ReaderTextTools](../app/src/main/java/app/folio/reader/ui/ReaderTextTools.kt) exposes selection/copy/markup and occurrence navigation; marks retain line regions and standard PDF quadrilaterals. |
+| Visual page organization | [PageOrganizerDialog](../app/src/main/java/app/folio/reader/ui/PageOrganizerDialog.kt) previews a local page plan, including selection, arrow moves, rotation, duplication, deletion and undo; saving creates a derivative. |
+| Library batch actions | [LibraryScreen](../app/src/main/java/app/folio/reader/ui/LibraryScreen.kt) keeps selected IDs across filtering and labels hidden selections. AppModel runs operations on workers; LibraryStore updates only requested metadata columns in a transaction. |
 | Tests | [Host tests](../app/src/test/java/app/folio/reader/) use controlled document/geometry fixtures. [Device tests](../app/src/androidTest/java/app/folio/reader/) exercise Android rendering and Compose interactions. |
 
 Render requests are capped at 2,400 pixels wide and six million pixels; this is not a tiled extreme-zoom renderer. Resource limits and implemented feature boundaries are collected in [FEATURES.md](FEATURES.md).
@@ -166,7 +169,7 @@ Android backup is disabled in the [manifest](../app/src/main/AndroidManifest.xml
 
 ## Validation boundaries
 
-Keep executed results separate from intended coverage. Use the [0.2.2 record](VALIDATION-0.2.2.md) for current checks and results. The [0.2.1 record](VALIDATION-0.2.1.md) and [earlier 0.2 record](VALIDATION.md) describe their own fixtures, builds and limits and remain historical evidence.
+Keep executed results separate from intended coverage. Use the [0.3.0 record](VALIDATION-0.3.0.md) for current checks and results. The [0.2.2 record](VALIDATION-0.2.2.md), [0.2.1 record](VALIDATION-0.2.1.md) and [earlier 0.2 record](VALIDATION.md) describe their own fixtures, builds and limits and remain historical evidence.
 
 - Robolectric's native image tests use API 34 because the configured API 35 native graphics backend is unsupported on Windows; other framework tests use API 35. Do not remove the native pixel checks to conceal a host/runtime mismatch.
 - Emulator rendering and editor checks do not prove physical stylus pressure/palm rejection, camera quality, installed offline voices, printer/provider compatibility, TalkBack, broad Android/OEM reliability or performance on real phones.

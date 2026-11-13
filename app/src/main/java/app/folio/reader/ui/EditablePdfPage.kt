@@ -42,7 +42,8 @@ object MarkHitTest {
         return hypot(x-(ax+t*dx),y-(ay+t*dy))
     }
     fun hit(marks:List<Mark>,point:Pair<Float,Float>,aspect:Float):Mark? = marks.asReversed().firstOrNull { mark ->
-        if(mark.kind in listOf("text","note","stamp")) {
+        if(mark.textBounds.isNotEmpty()) mark.textBounds.any { it.contains(point.first,point.second) }
+        else if(mark.kind in listOf("text","note","stamp")) {
             val anchor=mark.points.firstOrNull() ?: return@firstOrNull false
             val w=if(mark.kind=="note") 22f/595f else ((mark.text.lineSequence().maxOfOrNull { it.length } ?: 1)*mark.textSize/595f*.62f).coerceIn(.035f,.8f)
             val h=if(mark.kind=="note") (22f/595f)/aspect else (mark.text.lines().size*mark.textSize/595f*1.3f+.025f)/aspect
@@ -52,7 +53,9 @@ object MarkHitTest {
 }
 
 @Composable fun EditablePdfPage(renderer:RenderClient,page:Int,paper:String,marks:List<Mark>,mode:String?,brush:Brush,stylusOnly:Boolean,selectedId:String?,
-    onTap:()->Unit,onMark:(Mark)->Unit,onText:(Pair<Float,Float>)->Unit,onSelect:(String?)->Unit,onErase:(String)->Unit,onMove:(Mark)->Unit,motion:PageMotion) {
+    onTap:()->Unit,onMark:(Mark)->Unit,onText:(Pair<Float,Float>)->Unit,onSelect:(String?)->Unit,onErase:(String)->Unit,onMove:(Mark)->Unit,motion:PageMotion,
+    searchMatches:List<PdfTextRect> = emptyList(),activeMatch:PdfTextMatch?=null,selectedText:List<PdfTextRect> = emptyList(),
+    onSelectRegion:(PdfTextRect)->Unit={},onSelectWord:(Pair<Float,Float>)->Unit={}) {
     var pageSize by remember(renderer,page) { mutableStateOf(intArrayOf(595,842)) }
     var measured by remember { mutableStateOf(Size.Zero) }
     val width=measured.width.roundToInt()
@@ -69,6 +72,7 @@ object MarkHitTest {
     val pressures=remember { mutableStateListOf<Float>() }
     val pendingErasure=remember { mutableStateListOf<String>() }
     var moving by remember { mutableStateOf<Mark?>(null) }
+    var selectionDrag by remember { mutableStateOf<PdfTextRect?>(null) }
     val latestMarks by rememberUpdatedState(marks)
     val latestMark by rememberUpdatedState(onMark)
     val latestErase by rememberUpdatedState(onErase)
@@ -76,6 +80,14 @@ object MarkHitTest {
     val latestSelect by rememberUpdatedState(onSelect)
     val latestText by rememberUpdatedState(onText)
     val latestTap by rememberUpdatedState(onTap)
+    val latestRegion by rememberUpdatedState(onSelectRegion)
+    val latestWord by rememberUpdatedState(onSelectWord)
+    fun normalizedPoint(position:Offset):Pair<Float,Float> {
+        if(measured.width<=0f || measured.height<=0f) return 0f to 0f
+        val point=viewport.mapToPage(position,measured)
+        return (point.x/measured.width).coerceIn(0f,1f) to (point.y/measured.height).coerceIn(0f,1f)
+    }
+    LaunchedEffect(activeMatch?.page,activeMatch?.start) { if(activeMatch!=null) { motion.stop(); viewport=PageViewport() } }
     fun panBy(delta:Offset,source:NestedScrollSource):Offset {
         val result=viewport.applyPan(measured,delta)
         viewport=result.viewport
@@ -117,7 +129,7 @@ object MarkHitTest {
     }
     val aspect=pageSize[1].toFloat()/pageSize[0]
     val navigation=Modifier.nestedScroll(connection,dispatcher).pageNavigationGestures(renderer,page,mode,stylusOnly,
-        canPan={ type -> (mode==null && viewport.scale>1f) || (mode!=null && stylusOnly && type!=PointerType.Stylus && type!=PointerType.Eraser && mode !in listOf("select","text","note","stamp","check","cross")) },
+        canPan={ type -> (mode==null && viewport.scale>1f) || (mode!=null && stylusOnly && type!=PointerType.Stylus && type!=PointerType.Eraser && mode !in listOf("textselect","select","text","note","stamp","check","cross")) },
         onStart=motion::stop,
         onPan={ panBy(it,NestedScrollSource.UserInput) },
         onTransform={ centroid,factor,delta ->
@@ -125,8 +137,32 @@ object MarkHitTest {
             panBy(delta,NestedScrollSource.UserInput)
         },onEnd=::fling)
     val gestures=if(mode==null) Modifier.pointerInput(renderer,page) {
-        detectTapGestures(onTap={ latestTap() },onDoubleTap={ animateViewport(viewport.doubleTap(measured,it)) })
+        detectTapGestures(onTap={ latestTap() },onDoubleTap={ animateViewport(viewport.doubleTap(measured,it)) },onLongPress={ latestWord(normalizedPoint(it)) })
     }
+        else if(mode=="textselect") Modifier.pointerInput(renderer,page,mode) {
+            awaitEachGesture {
+                val down=awaitFirstDown(requireUnconsumed=false)
+                down.consume()
+                val start=normalizedPoint(down.position)
+                var last=start; var moved=false; var cancelled=false
+                try {
+                    do {
+                        val event=awaitPointerEvent()
+                        if(event.changes.any { it.isConsumed } || event.changes.count { it.pressed }>1) { cancelled=true; break }
+                        val change=event.changes.firstOrNull { it.id==down.id } ?: break
+                        if(change.pressed) {
+                            last=normalizedPoint(change.position)
+                            moved=moved || (change.position-down.position).getDistance()>viewConfiguration.touchSlop
+                            selectionDrag=PdfTextRect(min(start.first,last.first),min(start.second,last.second),max(start.first,last.first),max(start.second,last.second))
+                            change.consume()
+                        }
+                    } while(event.changes.any { it.pressed })
+                    if(!cancelled) {
+                        if(moved) selectionDrag?.let(latestRegion) else latestWord(start)
+                    }
+                } finally { selectionDrag=null }
+            }
+        }
         else Modifier.pointerInput(renderer,page,mode,brush,stylusOnly,aspect) {
             awaitEachGesture {
                 val down=awaitFirstDown(requireUnconsumed=false)
@@ -165,7 +201,7 @@ object MarkHitTest {
                                     val dx=last.first-start.first; val dy=last.second-start.second
                                     val shiftX=dx.coerceIn(-original.points.minOf { it.first },1-original.points.maxOf { it.first })
                                     val shiftY=dy.coerceIn(-original.points.minOf { it.second },1-original.points.maxOf { it.second })
-                                    moving=original.copy(points=original.points.map { it.first+shiftX to it.second+shiftY })
+                                    moving=original.copy(points=original.points.map { it.first+shiftX to it.second+shiftY },textBounds=original.textBounds.map { PdfTextRect(it.left+shiftX,it.top+shiftY,it.right+shiftX,it.bottom+shiftY) })
                                 }
                                 "text","note","stamp","check","cross" -> Unit
                                 else -> {
@@ -208,10 +244,27 @@ object MarkHitTest {
         Box(Modifier.fillMaxSize().graphicsLayer { scaleX=viewport.scale; scaleY=viewport.scale; translationX=viewport.pan.x; translationY=viewport.pan.y }) {
             bitmap?.let { Image(it.asImageBitmap(),"Page ${page+1}",Modifier.fillMaxSize(),colorFilter=tone(paper)) }
             Canvas(Modifier.fillMaxSize()) {
+                fun region(rect:PdfTextRect,color:Color,border:Boolean=false) {
+                    val origin=Offset(rect.left*size.width,rect.top*size.height)
+                    val regionSize=Size(rect.width*size.width,rect.height*size.height)
+                    drawRect(color,origin,regionSize)
+                    if(border) drawRect(color.copy(alpha=.9f),origin,regionSize,style=androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                }
+                searchMatches.forEach { region(it,Color(0xFFFFD65A).copy(alpha=.35f)) }
+                activeMatch?.rects?.forEach { region(it,Color(0xFFF39B31).copy(alpha=.38f),true) }
+                selectedText.forEach { region(it,Color(0xFF4C8FE5).copy(alpha=.28f)) }
+                selectionDrag?.let { region(it,Color(0xFF4C8FE5).copy(alpha=.15f),true) }
                 val activeStroke=if(stroke.isNotEmpty()) listOf(brush.mark(page,mode ?: "draw",if(mode in listOf("line","arrow","rectangle","ellipse","underline","strikeout")) listOf(stroke.first(),stroke.last()) else stroke.toList(),pressures=if(mode in listOf("draw","sign","highlight")) pressures.toList() else emptyList())) else emptyList()
                 val visible=marks.filterNot { it.id in pendingErasure }.map { if(it.id==moving?.id) moving!! else it }+activeStroke
                 visible.forEach { mark ->
                     val color=Color(mark.color).copy(alpha=StrokeGeometry.opacity(mark))
+                    mark.textBounds.forEach { rect ->
+                        if(mark.kind=="highlight") region(rect,color)
+                        else {
+                            val y=(if(mark.kind=="underline") rect.bottom else (rect.top+rect.bottom)/2)*size.height
+                            drawLine(color,Offset(rect.left*size.width,y),Offset(rect.right*size.width,y),strokeWidth=(mark.width*size.width).coerceAtLeast(.7f))
+                        }
+                    }
                     val segments=StrokeGeometry.segments(mark)
                     val cap=if(mark.style=="marker") StrokeCap.Square else StrokeCap.Round
                     if(segments.isNotEmpty() && mark.kind in listOf("draw","highlight") && segments.all { it.width==segments.first().width }) {

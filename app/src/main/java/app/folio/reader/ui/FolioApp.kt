@@ -97,7 +97,7 @@ import java.io.File
         ) { padding ->
             AnimatedContent(route,modifier=Modifier.padding(padding),label="navigation") { current ->
                 when(current) {
-                    "Library" -> LibraryScreen(state,onOpen=model::open,onMenu={ menuDoc=it },onStar={ model.update(it.copy(starred=!it.starred)) },onImport={ importer.launch(arrayOf("application/pdf")) },onFolder={ folder.launch(null) })
+                    "Library" -> LibraryScreen(state,onOpen=model::open,onMenu={ menuDoc=it },onStar={ model.update(it.copy(starred=!it.starred)) },onImport={ importer.launch(arrayOf("application/pdf")) },onFolder={ folder.launch(null) },onBatchStar=model::batchStar,onBatchCollection=model::batchCollection,onBatchRemove=model::batchRemove,onBatchMerge=model::batchMerge)
                     "Tools" -> ToolsScreen { selected ->
                         when(selected) {
                             "Image to PDF" -> photos.launch(arrayOf("image/*"))

@@ -43,6 +43,7 @@ import app.folio.reader.core.*
 import app.folio.reader.pdf.*
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -70,9 +71,14 @@ import kotlin.math.roundToInt
     var discard by remember { mutableStateOf(false) }
     var saving by remember { mutableStateOf(false) }
     var textPlacement by remember { mutableStateOf<Pair<Int,Pair<Float,Float>>?>(null) }
-    var textPages by remember(doc.id) { mutableStateOf<List<String>?>(null) }
-    var textLoading by remember { mutableStateOf(false) }
-    var find by rememberSaveable { mutableStateOf("") }
+    var searchMatches by remember(doc.id) { mutableStateOf<List<PdfTextMatch>>(emptyList()) }
+    var searchIndex by remember(doc.id) { mutableIntStateOf(0) }
+    val activeMatch=searchMatches.getOrNull(searchIndex)
+    var textSelection by remember(doc.id) { mutableStateOf<ReaderSelection?>(null) }
+    var textSelecting by remember(doc.id) { mutableStateOf(false) }
+    var selectionJob by remember(doc.id) { mutableStateOf<Job?>(null) }
+    val textCache=remember(doc.id) { LinkedHashMap<Int,PdfTextPage>() }
+    var readerHeight by remember { mutableIntStateOf(0) }
     var paper by remember { mutableStateOf(false) }
     var more by remember { mutableStateOf(false) }
     val list=key(doc.id) { rememberLazyListState(initialFirstVisibleItemIndex=doc.page.coerceIn(0,doc.pages-1)) }
@@ -89,8 +95,43 @@ import kotlin.math.roundToInt
             }?.index ?: list.firstVisibleItemIndex
         }
     } }
-    LaunchedEffect(mode) { motion.stop() }
-    fun jump(page:Int) { motion.stop(); scope.launch { if(state.settings.horizontal) pager.scrollToPage(page.coerceIn(0,doc.pages-1)) else list.scrollToItem(page.coerceIn(0,doc.pages-1)) } }
+    LaunchedEffect(mode) { motion.stop(); if(mode!="textselect") { selectionJob?.cancel(); textSelection=null; textSelecting=false } }
+    fun jump(page:Int,match:PdfTextMatch?=null) { motion.stop(); scope.launch {
+        val target=page.coerceIn(0,doc.pages-1)
+        if(state.settings.horizontal) pager.scrollToPage(target) else {
+            list.scrollToItem(target)
+            if(match!=null) {
+                val info=snapshotFlow { list.layoutInfo }.first { layout -> layout.visibleItemsInfo.any { it.index==target } }
+                val item=info.visibleItemsInfo.first { it.index==target }
+                val offset=((match.rects.minOfOrNull { it.top } ?: 0f)*item.size-(info.viewportEndOffset-info.viewportStartOffset)*.35f).roundToInt().coerceIn(0,(item.size-1).coerceAtLeast(0))
+                list.scrollToItem(target,offset)
+            }
+        }
+    } }
+    fun showMatch(matches:List<PdfTextMatch>,index:Int) {
+        if(matches.isEmpty()) return
+        searchMatches=matches; searchIndex=index.mod(matches.size)
+        mode=null; textSelection=null; panel=null
+        jump(matches[searchIndex].page,matches[searchIndex])
+    }
+    fun selectText(page:Int,region:PdfTextRect?=null,word:Pair<Float,Float>?=null) {
+        selectionJob?.cancel(); textSelection=null; selectedId=null; chrome=true; mode="textselect"; textSelecting=true
+        val password=model.password
+        selectionJob=scope.launch {
+            try {
+                val jobContext=currentCoroutineContext()
+                val index=textCache[page] ?: runInterruptible(Dispatchers.IO) { model.engine.textIndex(model.store.file(doc),page,password) { jobContext.ensureActive() } }.also {
+                    if(textCache.size>=8) textCache.remove(textCache.keys.first())
+                    textCache[page]=it
+                }
+                val selected=if(region!=null) index.select(region) else word?.let { index.wordAt(it.first,it.second) }
+                if(selected!=null && selected.text.isNotBlank() && selected.rects.isNotEmpty()) textSelection=ReaderSelection(page,selected)
+                else model.report("No selectable text here. Drag across a passage, or use Pen on scanned pages.")
+            } catch(e:CancellationException) { throw e }
+            catch(e:Exception) { model.report(e.message ?: "Couldn't select this text.") }
+            finally { textSelecting=false }
+        }
+    }
     fun layout(horizontal:Boolean) {
         motion.stop()
         val target=current
@@ -98,7 +139,7 @@ import kotlin.math.roundToInt
         scope.launch { if(horizontal) pager.scrollToPage(target) else list.scrollToItem(target) }
     }
     fun leave() { motion.stop(); if(changed) discard=true else model.closeReader() }
-    BackHandler { if(panel!=null) panel=null else if(mode!=null) mode=null else if(!chrome) chrome=true else leave() }
+    BackHandler { if(textSelection!=null) textSelection=null else if(panel!=null) panel=null else if(mode!=null) mode=null else if(!chrome) chrome=true else leave() }
     LaunchedEffect(file,retry) {
         renderError=null
         var owned:RenderClient?=null
@@ -120,15 +161,6 @@ import kotlin.math.roundToInt
         onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
     LaunchedEffect(current) { delay(300); model.progress(current) }
-    LaunchedEffect(panel) {
-        if(panel=="Find" && textPages==null) {
-            textLoading=true
-            try { textPages=withContext(Dispatchers.IO) { model.engine.extract(model.store.file(doc),model.password) } }
-            catch(e:CancellationException) { throw e }
-            catch(e:Exception) { model.report(e.message ?: "Couldn't extract text."); panel=null }
-            finally { textLoading=false }
-        }
-    }
     val background=when(state.settings.paper) { "sepia" -> Color(0xFFE9DFC9); "night" -> Color(0xFF111713); else -> MaterialTheme.colorScheme.surfaceVariant }
     Scaffold(containerColor=background,
         topBar={ if(chrome) Column {
@@ -136,12 +168,13 @@ import kotlin.math.roundToInt
                 IconButton(onClick={ panel="Find" }) { Icon(Icons.Outlined.Search,"Find in document") }
                 IconButton(onClick={ model.bookmark(current) }) { Icon(if(current in state.bookmarks) Icons.Outlined.Bookmark else Icons.Outlined.BookmarkBorder,if(current in state.bookmarks) "Remove bookmark" else "Bookmark page") }
                 Box { IconButton(onClick={ more=true }) { Icon(Icons.Outlined.MoreVert,"Reader options") }; DropdownMenu(more,{ more=false }) {
-                    listOf("Text view","Read aloud","Contents & bookmarks","Marks & notes","Links","Document info","Fill form","Share","Save to device","Print").forEach { title -> DropdownMenuItem(text={ Text(title) },onClick={
+                    listOf("Text view","Read aloud","Contents & bookmarks","Organize pages","Marks & notes","Links","Document info","Fill form","Share","Save to device","Print").forEach { title -> DropdownMenuItem(text={ Text(title) },onClick={
                         more=false
                         when(title) {
                             "Text view" -> panel="Text"
                             "Read aloud","Links","Document info" -> panel=title
                             "Marks & notes" -> panel="Marks"
+                            "Organize pages" -> if(changed) model.report("Save your edited copy first, then organize its pages.") else panel="Organize"
                             "Contents & bookmarks" -> panel="Contents"
                             "Fill form" -> panel="Form"
                             "Share" -> if(changed) model.report("Save your edited copy first to include its changes when sharing.") else onShare()
@@ -159,8 +192,22 @@ import kotlin.math.roundToInt
                     }) }
                 } }
             },colors=TopAppBarDefaults.topAppBarColors(containerColor=MaterialTheme.colorScheme.background))
-            EditorToolbar(mode,{ mode=it; selectedId=null },brush,{ brushOptions=true },state.canUndo,state.canRedo,model::undo,model::redo,changed,{ saving=true },{ panel="Marks" },state.canAnnotate)
+            if(activeMatch!=null) Surface(color=MaterialTheme.colorScheme.secondaryContainer) {
+                Row(Modifier.fillMaxWidth().padding(horizontal=8.dp),verticalAlignment=Alignment.CenterVertically) {
+                    IconButton(onClick={ panel="Find" }) { Icon(Icons.Outlined.Search,"Edit document search") }
+                    Text("${searchIndex+1} of ${searchMatches.size} · Page ${activeMatch.page+1}",Modifier.weight(1f),style=MaterialTheme.typography.labelLarge)
+                    IconButton(onClick={ showMatch(searchMatches,searchIndex-1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft,"Previous match") }
+                    IconButton(onClick={ showMatch(searchMatches,searchIndex+1) }) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight,"Next match") }
+                    IconButton(onClick={ searchMatches=emptyList() }) { Icon(Icons.Outlined.Close,"Close document search") }
+                }
+            }
+            EditorToolbar(mode,{ mode=it; selectedId=null; textSelection=null },brush,{ brushOptions=true },state.canUndo,state.canRedo,model::undo,model::redo,changed,{ saving=true },{ panel="Marks" },state.canAnnotate)
+            textSelection?.let { selection -> TextSelectionBar(selection,state.canAnnotate,{ kind,color ->
+                model.draft(model.state.value.draft+selection.mark(kind,color)); textSelection=null; mode=null
+            },{ textSelection=null }) }
+            if(textSelecting) LinearProgressIndicator(Modifier.fillMaxWidth())
             if(mode!=null) Text(when(mode) {
+                "textselect" -> "Tap a word or drag across text. Two fingers zoom and move."
                 "text","note","stamp","check","cross" -> "Tap the page to place ${if(mode=="text") "text" else "a $mode"}."
                 "highlight" -> "Drag over a passage. Two fingers move the page."
                 "erase" -> "Touch a Folio mark to erase it. Undo restores it."
@@ -183,20 +230,26 @@ import kotlin.math.roundToInt
             }
         } }
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding),contentAlignment=Alignment.TopCenter) {
+        Box(Modifier.fillMaxSize().padding(padding).onSizeChanged { readerHeight=it.height },contentAlignment=Alignment.TopCenter) {
             val client=renderer
             when {
                 renderError!=null -> Column(Modifier.align(Alignment.Center).padding(30.dp),horizontalAlignment=Alignment.CenterHorizontally) { Text(renderError!!); TextButton(onClick={ retry++ }) { Text("Retry") }; TextButton(onClick=model::closeReader) { Text("Return to library") } }
                 client==null -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 state.settings.horizontal -> HorizontalPager(pager,Modifier.fillMaxSize(),beyondViewportPageCount=1,pageNestedScrollConnection=pageConnection) { page ->
                     val pageScroll=rememberScrollState()
+                    LaunchedEffect(activeMatch?.page,activeMatch?.start) {
+                        if(activeMatch?.page==page) {
+                            val maximum=snapshotFlow { pageScroll.maxValue }.first { it>0 }
+                            pageScroll.scrollTo(((activeMatch.rects.minOfOrNull { it.top } ?: 0f)*(maximum+readerHeight)-readerHeight*.35f).roundToInt().coerceIn(0,maximum))
+                        }
+                    }
                     Box(Modifier.fillMaxSize().verticalScroll(pageScroll),contentAlignment=Alignment.Center) {
-                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion)
+                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion,searchMatches=searchMatches.filter { it.page==page }.flatMap { it.rects },activeMatch=activeMatch?.takeIf { it.page==page },selectedText=textSelection?.takeIf { it.page==page }?.content?.rects.orEmpty(),onSelectRegion={ selectText(page,it) },onSelectWord={ selectText(page,word=it) })
                     }
                 }
                 else -> LazyColumn(state=list,modifier=Modifier.widthIn(max=950.dp).fillMaxSize(),contentPadding=PaddingValues(horizontal=10.dp,vertical=12.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                     items(doc.pages,key={ it }) { page ->
-                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion)
+                        EditablePdfPage(client,page,state.settings.paper,marks.filter { it.page==page },mode,brush,stylusOnly,selectedId,onTap={ chrome=!chrome },onMark={ model.draft(model.state.value.draft+it) },onText={ placementKind=mode ?: "text"; textPlacement=page to it },onSelect={ selectedId=it },onErase={ id -> model.draft(model.state.value.draft.filterNot { it.id==id }) },onMove={ moved -> model.draft(model.state.value.draft.map { if(it.id==moved.id) moved else it }) },motion=motion,searchMatches=searchMatches.filter { it.page==page }.flatMap { it.rects },activeMatch=activeMatch?.takeIf { it.page==page },selectedText=textSelection?.takeIf { it.page==page }?.content?.rects.orEmpty(),onSelectRegion={ selectText(page,it) },onSelectWord={ selectText(page,word=it) })
                     }
                 }
             }
@@ -244,22 +297,8 @@ import kotlin.math.roundToInt
                 LazyColumn { items(marks,key={ it.id }) { mark -> ListItem(headlineContent={ Text(mark.text.ifEmpty { mark.kind.replaceFirstChar(Char::uppercaseChar)+" · "+mark.style },maxLines=2,overflow=TextOverflow.Ellipsis) },supportingContent={ Text("Page ${mark.page+1}") },leadingContent={ Box(Modifier.size(18.dp).background(Color(mark.color),androidx.compose.foundation.shape.CircleShape)) },modifier=Modifier.clickable { jump(mark.page); selectedId=mark.id; mode="select"; panel=null; inspecting=true }) } }
             }
         }
-        "Find" -> ModalBottomSheet(onDismissRequest={ panel=null },sheetState=rememberModalBottomSheetState(skipPartiallyExpanded=true)) {
-            Column(Modifier.fillMaxWidth().fillMaxHeight(.88f).padding(horizontal=24.dp)) {
-                Text(if(panel=="Find") "Find a passage." else "Just the words.",style=MaterialTheme.typography.headlineMedium)
-                if(textLoading) LinearProgressIndicator(Modifier.fillMaxWidth().padding(top=20.dp))
-                if(panel=="Find") {
-                    OutlinedTextField(find,{ find=it },placeholder={ Text("Search this document") },modifier=Modifier.fillMaxWidth().padding(vertical=16.dp),singleLine=true,leadingIcon={ Icon(Icons.Outlined.Search,null) })
-                    val hits=remember(textPages,find) { if(find.isBlank()) emptyList() else textPages.orEmpty().mapIndexedNotNull { page,text -> val index=text.indexOf(find,ignoreCase=true); if(index>=0) SearchHit(page,text.substring((index-45).coerceAtLeast(0),(index+find.length+100).coerceAtMost(text.length)).trim()) else null } }
-                    if(find.isNotBlank() && !textLoading) Text("${hits.size} matching pages",color=MaterialTheme.colorScheme.onSurfaceVariant)
-                    LazyColumn { items(hits) { hit -> ListItem(headlineContent={ Text(hit.excerpt) },supportingContent={ Text("Page ${hit.page+1}") },modifier=Modifier.clickable { jump(hit.page); panel=null }) } }
-                } else {
-                    Text("Extracted text · press and hold to select",style=MaterialTheme.typography.bodySmall,color=MaterialTheme.colorScheme.onSurfaceVariant,modifier=Modifier.padding(vertical=14.dp))
-                    if(!textLoading && textPages.orEmpty().all { it.isBlank() }) Text("No selectable text was found. This may be a scanned document.")
-                    SelectionContainer { LazyColumn(verticalArrangement=Arrangement.spacedBy(20.dp)) { items(textPages.orEmpty().size) { page -> Column { Text("PAGE ${page+1}",style=MaterialTheme.typography.labelSmall,color=MaterialTheme.colorScheme.primary); Text(textPages!![page],style=MaterialTheme.typography.bodyLarge,modifier=Modifier.padding(top=10.dp,bottom=20.dp)) } } } }
-                }
-            }
-        }
+        "Find" -> DocumentSearchSheet(model,doc,{ panel=null },::showMatch)
+        "Organize" -> PageOrganizerDialog(model,doc,{ panel=null },{ created -> panel=null; model.open(created,model.password) })
     }
 }
 

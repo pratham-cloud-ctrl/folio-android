@@ -13,6 +13,7 @@ object StrokeGeometry {
 
     /** The same deterministic geometry is consumed by the Compose preview and saved PDF appearance. */
     fun segments(mark:Mark):List<StrokeSegment> {
+        if(mark.textBounds.isNotEmpty()) return emptyList()
         if(mark.points.isEmpty() || mark.kind in listOf("text","note","stamp")) return emptyList()
         val first=mark.points.first(); val last=mark.points.last()
         val width=mark.width
@@ -91,6 +92,10 @@ fun Mark.validated():Mark {
     require(pressures.isEmpty() || pressures.size==points.size && pressures.all { it.isFinite() && it in 0f..2f }) { "Invalid pen pressure data." }
     require(id.isNotBlank() && id.length<=128 && id.none { it.isISOControl() }) { "Invalid annotation identity." }
     require(text.length<=4000) { "Keep annotation text under 4,000 characters." }
+    require(textBounds.isEmpty() || kind in setOf("highlight","underline","strikeout")) { "Text regions require a text markup tool." }
+    require(textBounds.size<=500 && textBounds.all { rect ->
+        listOf(rect.left,rect.top,rect.right,rect.bottom).all { it.isFinite() && it in 0f..1f } && rect.right>rect.left && rect.bottom>rect.top
+    }) { "Invalid text markup regions." }
     if(kind in listOf("text","stamp")) require(text.isNotBlank() && text.all { it=='\n' || it.code in 32..126 }) { "Text labels currently support basic Latin characters." }
     return this
 }
@@ -102,11 +107,14 @@ object MarkJson {
         .put("textSize",mark.textSize).put("font",mark.font).put("id",mark.id)
         .put("points",JSONArray().apply { mark.points.forEach { put(JSONArray().put(it.first).put(it.second)) } })
         .put("pressures",JSONArray().apply { mark.pressures.forEach { put(it) } })
+        .put("textBounds",JSONArray().apply { mark.textBounds.forEach { put(JSONArray().put(it.left).put(it.top).put(it.right).put(it.bottom)) } })
 
     fun decode(obj:JSONObject,legacyId:String=obj.toString()):Mark {
         val points=obj.getJSONArray("points")
         require(points.length() in 1..100_000)
         val pressure=obj.optJSONArray("pressures")
+        val bounds=obj.optJSONArray("textBounds")
+        require(bounds==null || bounds.length()<=500)
         return Mark(
             obj.getInt("page"),obj.getString("kind"),
             (0 until points.length()).map { val p=points.getJSONArray(it); p.getDouble(0).toFloat() to p.getDouble(1).toFloat() },
@@ -114,7 +122,12 @@ object MarkJson {
             obj.optDouble("opacity",if(obj.optString("kind")=="highlight") .3 else 1.0).toFloat(),obj.optString("style","pen"),
             obj.optDouble("textSize",14.0).toFloat(),obj.optString("font","sans"),
             obj.optString("id").ifEmpty { UUID.nameUUIDFromBytes(legacyId.toByteArray(Charsets.UTF_8)).toString() },
-            if(pressure==null) emptyList() else (0 until pressure.length()).map { pressure.getDouble(it).toFloat() }
+            if(pressure==null) emptyList() else (0 until pressure.length()).map { pressure.getDouble(it).toFloat() },
+            if(bounds==null) emptyList() else (0 until bounds.length()).map { index ->
+                val rect=bounds.getJSONArray(index)
+                require(rect.length()==4)
+                PdfTextRect(rect.getDouble(0).toFloat(),rect.getDouble(1).toFloat(),rect.getDouble(2).toFloat(),rect.getDouble(3).toFloat())
+            }
         ).validated()
     }
 }

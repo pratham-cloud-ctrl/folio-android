@@ -26,7 +26,8 @@ data class Mark(
     val page:Int,val kind:String,val points:List<Pair<Float,Float>>,val text:String="",
     val color:Int=0xFF264F3D.toInt(),val width:Float=.004f,
     val opacity:Float=1f,val style:String="pen",val textSize:Float=14f,val font:String="sans",
-    val id:String=java.util.UUID.randomUUID().toString(),val pressures:List<Float> = emptyList()
+    val id:String=java.util.UUID.randomUUID().toString(),val pressures:List<Float> = emptyList(),
+    val textBounds:List<PdfTextRect> = emptyList()
 )
 
 class PdfEngine(private val context: Context) {

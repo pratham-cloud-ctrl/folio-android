@@ -1,0 +1,141 @@
+{
+  "warnings": 27,
+  "errors": 0,
+  "issues": [
+    {
+      "message": "A newer version of Gradle than 8.14.3 is available: 8.14.7",
+      "id": "AndroidGradlePluginVersion",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.compose:compose-bom than 2025.09.00 is available: 2026.09.00",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.core:core-ktx than 1.17.0 is available: 1.19.1",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.activity:activity-compose than 1.11.0 is available: 1.13.0",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.lifecycle:lifecycle-viewmodel-compose than 2.9.4 is available: 2.11.0",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.lifecycle:lifecycle-runtime-compose than 2.9.4 is available: 2.11.0",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.test:core than 1.6.1 is available: 1.7.0",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of androidx.compose:compose-bom than 2025.09.00 is available: 2026.09.00",
+      "id": "GradleDependency",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of org.jetbrains.kotlinx:kotlinx-coroutines-android than 1.10.2 is available: 1.11.0",
+      "id": "NewerVersionAvailable",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of org.bouncycastle:bcpkix-jdk18on than 1.81 is available: 1.87",
+      "id": "NewerVersionAvailable",
+      "severity": "Warning"
+    },
+    {
+      "message": "A newer version of org.robolectric:robolectric than 4.16.1 is available: 4.17",
+      "id": "NewerVersionAvailable",
+      "severity": "Warning"
+    },
+    {
+      "message": "`checkServerTrusted` is empty, which could cause insecure network traffic due to trusting arbitrary TLS/SSL certificates presented by peers",
+      "id": "TrustAllX509TrustManager",
+      "severity": "Warning"
+    },
+    {
+      "message": "The attribute `android:allowBackup` is deprecated from Android 12 and higher and may be removed in future versions. Consider adding the attribute `android:dataExtractionRules` specifying an `@xml` resource which configures cloud backups and device transfers on Android 12 and higher.",
+      "id": "DataExtractionRules",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX function `createBitmap` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX function `createBitmap` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `SQLiteDatabase.transaction` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `Bitmap.get` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `Bitmap.get` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `Bitmap.scale` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `SharedPreferences.edit` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX extension function `String.toUri` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "Use the KTX function `createBitmap` instead?",
+      "id": "UseKtx",
+      "severity": "Warning"
+    },
+    {
+      "message": "String literal in `setText` can not be translated. Use Android resources instead.",
+      "id": "SetTextI18n",
+      "severity": "Warning"
+    }
+  ]
+}
