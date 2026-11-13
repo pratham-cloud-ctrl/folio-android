@@ -12,5 +12,6 @@
   "diagnosticActivity": false,
   "signer": "local debug key - development preview",
   "physicalDeviceInstalled": false,
-  "optimizedEmulatorInstalledAndLaunched": true
+  "optimizedEmulatorInstalledAndLaunched": true,
+  "optimizedEmulatorSavedInkRendered": true
 }

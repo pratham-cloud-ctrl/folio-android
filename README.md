@@ -4,7 +4,7 @@
 
 A native PDF reader with a calm interface, editable handwriting and practical document tools. Built with **Kotlin and Jetpack Compose** for **Android 9+**. Your library and PDF operations stay on your device; no account, ads, analytics SDK or internet permission.
 
-**0.3.0 / version code 5** · [Upcoming preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.3.0) · [Install guide](docs/INSTALL.md) · [Feature coverage](docs/FEATURES.md) · [Documentation](docs/INDEX.md)
+**[Download 0.3.0 preview](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.3.0)** · [Install guide](docs/INSTALL.md) · [Feature coverage](docs/FEATURES.md) · [Documentation](docs/INDEX.md)
 
 > **Development preview.** The APK is debug signed and is not a store release. OCR, direct editing of existing page content, certificate signatures and secure redaction remain open. [See all limits and release gates →](docs/RELEASE.md)
 
@@ -30,6 +30,13 @@ The offline comparison uses [Acrobat's official listing and mobile help document
 Native **0.3.0** screenshots use generated test documents. [See the compact reader and on-page search →](docs/VALIDATION-0.3.0.md)
 
 <details>
+<summary>Compact reading and on-page search</summary>
+<br>
+<img src="docs/screenshots/0.3.0/04-optimized-reader.png" width="260" alt="Optimized Folio reader displaying the generated field guide with saved blue ink and compact controls">
+<img src="docs/screenshots/0.3.0/02-search-highlight.png" width="260" alt="An exact search occurrence highlighted on the PDF with previous and next match controls">
+</details>
+
+<details>
 <summary>Forest dark mode and large text</summary>
 <br>
 <img src="docs/screenshots/0.2.1/03-library-dark.png" width="260" alt="Folio library in forest dark mode">
@@ -53,7 +60,7 @@ Folio imports private copies and tools create derivatives or explicit exports. C
 
 ## Try the preview
 
-1. Download `Folio-0.3.0-preview.apk` from the [upcoming preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.3.0) when its assets are available. This is a private repository, so GitHub access is required.
+1. Download `Folio-0.3.0-preview.apk` from the [preview release](https://github.com/pratham-cloud-ctrl/folio-android/releases/tag/v0.3.0). This is a private repository, so GitHub access is required.
 2. Open the APK on an Android 9+ phone and follow Android's installation prompt.
 3. Choose **Open PDF**. Try **Select text**, **Find in document** or **Reader options → Organize pages**. For writing, choose **Pen** and its style controls; **Read** stays pinned beside the tools.
 
@@ -87,7 +94,7 @@ The earlier **0.2.2** patch passed **61 unit/framework tests**, **8 Android gest
 
 The recorded **0.2.1** local checks include **51 passing tests**, **0 lint errors / 26 warnings**, a passing API 35 editor test, APK signature/alignment checks and manual light/dark/200% text checks. These are historical results for that version, not evidence for 0.3.0 or a promise that every PDF or device is covered. [Earlier evidence →](docs/VALIDATION-0.2.1.md)
 
-[Android verification](.github/workflows/android.yml) builds debug/optimized APKs, compiles the device-test helper, runs host tests and lint, and retains artifacts for 14 days. The [0.2.2 hosted Android check passed on 2 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040602), alongside the [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/41397040578). CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
+[Android verification](.github/workflows/android.yml) builds debug/optimized APKs, compiles the device-test helper, runs host tests and lint, and retains artifacts for 14 days. The [0.3.0 hosted Android check passed on 13 November 2026](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/43439195256), alongside the [repository documentation checks](https://github.com/pratham-cloud-ctrl/folio-android/actions/runs/43439195277). CI does not run emulator tests; keep hosted-build results separate from the versioned device-validation record.
 
 ## Find your way around
 
